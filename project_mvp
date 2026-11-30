@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Play To Win — Healthy Holiday Adventure</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --cream:#fffdf5;
+  --red:#cc2200;
+  --gold:#e8a020;
+  --green:#1a7a3a;
+  --blue:#1a4fa0;
+  --sky:#b8dff0;
+  --sky2:#daeef8;
+  --snow:#f0f7ff;
+  --text:#2c1a00;
+  --muted:#7a5c30;
+  --card:#fffef8;
+  --border:#e8d8b0;
+  --radius:16px;
+}
+body{
+  font-family:'Segoe UI',system-ui,sans-serif;
+  background:linear-gradient(180deg,#8ecae6 0%,#b8dff0 40%,#daeef8 100%);
+  background-attachment:fixed;
+  min-height:100vh;
+  color:var(--text);
+  overflow-x:hidden;
+}
+
+/* ══ SCREENS ══ */
+.screen{display:none;min-height:100vh;padding:20px 16px 40px;position:relative;}
+.screen.active{display:block;}
+
+/* ══ SKY CLOUDS (fixed behind everything) ══ */
+.clouds-bg{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden;}
+.cloud{position:absolute;border-radius:50px;background:rgba(255,255,255,0.55);animation:driftCloud linear infinite;}
+@keyframes driftCloud{from{transform:translateX(-200px);}to{transform:translateX(110vw);}}
+
+/* ══ SNOW FLAKES ══ */
+.snowflakes{position:fixed;top:0;left:0;width:100%;pointer-events:none;z-index:1;overflow:hidden;height:100%;}
+.sf{position:absolute;top:-20px;color:rgba(255,255,255,.9);font-size:1.1em;animation:fall linear infinite;}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg);opacity:0;}}
+
+/* ══ HEADER BAR ══ */
+.game-header{
+  max-width:620px;margin:0 auto 18px;
+  background:linear-gradient(135deg,#cc2200 0%,#e83a00 100%);
+  border-radius:20px;
+  padding:14px 22px;
+  display:flex;align-items:center;gap:12px;
+  box-shadow:0 6px 20px rgba(180,30,0,.35);
+  position:relative;z-index:2;
+}
+.game-header .logo{font-size:22px;font-weight:900;color:#fff;letter-spacing:-0.5px;}
+.game-header .sub{font-size:12px;color:#ffd4c8;font-weight:600;letter-spacing:0.04em;}
+.snoopy-hat{font-size:28px;margin-left:auto;animation:wiggle 2s ease-in-out infinite;}
+@keyframes wiggle{0%,100%{transform:rotate(-8deg);}50%{transform:rotate(8deg);}}
+
+/* ══ CARD ══ */
+.card{
+  max-width:620px;margin:0 auto;
+  background:rgba(255,254,248,0.97);
+  border:2px solid var(--border);
+  border-radius:20px;
+  padding:24px 22px;
+  position:relative;z-index:2;
+  box-shadow:0 8px 32px rgba(0,0,0,.12);
+}
+.card + .card{margin-top:16px;}
+
+/* ══ TITLE ══ */
+.section-title{
+  font-size:20px;font-weight:900;color:var(--red);
+  margin-bottom:4px;line-height:1.2;
+}
+.section-sub{font-size:13px;color:var(--muted);margin-bottom:18px;}
+
+/* ══ BUTTONS ══ */
+.btn{
+  display:inline-block;padding:14px 32px;border:none;border-radius:50px;
+  font-size:16px;font-weight:900;cursor:pointer;
+  transition:transform .15s,box-shadow .15s;
+  letter-spacing:0.02em;
+}
+.btn:hover{transform:translateY(-2px);}
+.btn:active{transform:scale(.95);}
+.btn-primary{
+  background:linear-gradient(135deg,#e83000 0%,#cc2200 100%);
+  color:#fff;box-shadow:0 6px 18px rgba(204,34,0,.45);
+}
+.btn-primary:hover{box-shadow:0 10px 28px rgba(204,34,0,.5);}
+.btn-green{
+  background:linear-gradient(135deg,#22a050 0%,#1a7a3a 100%);
+  color:#fff;box-shadow:0 6px 16px rgba(26,122,58,.4);
+}
+.btn-blue{
+  background:linear-gradient(135deg,#2060c8 0%,#1a4fa0 100%);
+  color:#fff;box-shadow:0 6px 16px rgba(26,79,160,.4);
+}
+.btn-gold{
+  background:linear-gradient(135deg,#f0b030 0%,#e8a020 100%);
+  color:#fff;box-shadow:0 6px 16px rgba(232,160,32,.4);
+}
+.btn-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;justify-content:center;}
+
+/* ══ DIFFICULTY CHIPS ══ */
+.diff-row{display:flex;gap:10px;margin-bottom:20px;justify-content:center;}
+.diff-chip{
+  padding:10px 24px;border-radius:50px;font-size:14px;font-weight:800;
+  border:2px solid transparent;cursor:pointer;transition:all .15s;
+}
+.diff-chip.easy{
+  background:linear-gradient(135deg,#22a050,#1a7a3a);
+  color:#fff;border-color:#1a7a3a;
+  box-shadow:0 4px 12px rgba(26,122,58,.35);
+  animation:pulseGlow 2s ease-in-out infinite;
+}
+@keyframes pulseGlow{
+  0%,100%{box-shadow:0 4px 12px rgba(26,122,58,.35);}
+  50%{box-shadow:0 4px 22px rgba(26,122,58,.65);}
+}
+.diff-chip.medium{background:#e8d8b0;color:#9a7040;border-color:#cbb880;cursor:not-allowed;opacity:.7;}
+.diff-chip.hard{background:#e8d8b0;color:#9a7040;border-color:#cbb880;cursor:not-allowed;opacity:.7;}
+.diff-chip .coming{font-size:9px;display:block;text-align:center;margin-top:1px;opacity:.7;font-weight:600;}
+
+/* ══ WORD SEARCH GRID ══ */
+.ws-words{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px;}
+.ws-word{
+  padding:4px 11px;border-radius:20px;font-size:12px;font-weight:700;
+  background:#f0f7f0;border:2px solid var(--green);color:var(--green);
+  transition:all .2s;user-select:none;
+}
+.ws-word.found{background:var(--green);color:#fff;text-decoration:line-through;opacity:.7;}
+
+#ws-grid-wrap{overflow-x:auto;margin-bottom:14px;}
+#ws-grid{
+  display:inline-grid;
+  border:2px solid var(--border);
+  border-radius:10px;
+  overflow:hidden;
+  background:#fff;
+  user-select:none;
+}
+.ws-cell{
+  width:30px;height:30px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;
+  cursor:pointer;
+  border:1px solid #f0e8d0;
+  color:var(--text);
+  transition:background .1s;
+  text-transform:uppercase;
+}
+.ws-cell.selecting{background:#ffd4a0;}
+.ws-cell.found-cell{background:#b8e8c8;color:var(--green);}
+.ws-cell.hint-cell{background:#ffe4a0;}
+
+#ws-timer{font-size:14px;font-weight:700;color:var(--red);margin-bottom:10px;text-align:center;}
+#ws-status{font-size:13px;color:var(--muted);text-align:center;margin-top:6px;min-height:20px;}
+
+/* ══ CELEBRATION ══ */
+.celebration-emoji{font-size:72px;text-align:center;margin:10px 0;animation:popIn .6s cubic-bezier(.17,.67,.3,1.4);}
+@keyframes popIn{from{transform:scale(0) rotate(-15deg);}50%{transform:scale(1.15) rotate(5deg);}to{transform:scale(1) rotate(0);}}
+.time-display{
+  text-align:center;
+  font-size:60px;font-weight:900;color:var(--red);
+  margin:10px 0;
+  text-shadow:0 3px 12px rgba(204,34,0,.25);
+  animation:timePop .7s cubic-bezier(.17,.67,.3,1.4);
+}
+@keyframes timePop{from{transform:scale(0.4);opacity:0;}to{transform:scale(1);opacity:1;}}
+.time-label{text-align:center;font-size:14px;color:var(--muted);margin-bottom:16px;font-weight:600;}
+.confetti-wrap{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:3;}
+.confetti-piece{
+  position:absolute;border-radius:2px;
+  animation:confettiFall linear forwards;
+}
+@keyframes confettiFall{
+  0%{transform:translateY(-20px) rotate(0deg) scale(1);opacity:1;}
+  80%{opacity:1;}
+  100%{transform:translateY(110vh) rotate(900deg) scale(0.5);opacity:0;}
+}
+/* Balloon float animation for celebration screens */
+.balloon-float{position:absolute;pointer-events:none;animation:balloonRise linear forwards;}
+@keyframes balloonRise{from{transform:translateY(110vh) rotate(0deg);}to{transform:translateY(-20vh) rotate(15deg);}}
+
+/* ══ QUIZ ══ */
+.q-num{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--gold);margin-bottom:6px;}
+.q-text{font-size:17px;font-weight:800;color:var(--text);margin-bottom:16px;line-height:1.4;}
+.q-options{display:flex;flex-direction:column;gap:9px;}
+.q-opt{
+  padding:12px 16px;border-radius:10px;
+  font-size:14px;font-weight:600;
+  background:#f7f3e8;border:2px solid #e8d8b0;
+  cursor:pointer;transition:all .15s;
+  display:flex;align-items:center;gap:10px;
+}
+.q-opt:hover{background:#fff0d4;border-color:var(--gold);}
+.q-opt.correct{background:#d4f7e0;border-color:var(--green);color:var(--green);}
+.q-opt.wrong{background:#ffd4d4;border-color:var(--red);color:var(--red);}
+.q-opt.disabled{cursor:default;}
+.q-feedback{margin-top:12px;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:600;display:none;}
+.q-feedback.show{display:block;}
+.q-feedback.ok{background:#d4f7e0;color:var(--green);}
+.q-feedback.wrong{background:#ffd4d4;color:var(--red);}
+.q-progress{display:flex;gap:6px;margin-bottom:16px;justify-content:center;}
+.q-dot{width:12px;height:12px;border-radius:50%;background:#e8d8b0;transition:background .3s;}
+.q-dot.done{background:var(--green);}
+.q-dot.active{background:var(--gold);}
+
+/* ══ SCORE ══ */
+.score-big{font-size:72px;font-weight:900;text-align:center;color:var(--green);line-height:1;}
+.score-label{text-align:center;font-size:15px;color:var(--muted);margin-bottom:16px;font-weight:600;}
+
+/* ══ MEMORY RECALL ══ */
+.recall-hint{
+  background:#fff8e8;border:2px solid var(--gold);border-radius:10px;
+  padding:12px 16px;font-size:13px;color:var(--muted);margin-bottom:16px;
+}
+#recall-input{
+  width:100%;padding:14px 16px;font-size:16px;font-weight:700;
+  border:2px solid var(--border);border-radius:10px;
+  text-transform:uppercase;letter-spacing:.1em;
+  background:#fffdf5;color:var(--text);
+  outline:none;
+  transition:border-color .2s;
+}
+#recall-input:focus{border-color:var(--gold);}
+#recall-result{margin-top:12px;min-height:28px;}
+
+/* ══ FINAL SCREEN ══ */
+.snoopy-art{font-size:80px;text-align:center;margin:10px 0;animation:snoopyBounce 0.8s ease-in-out infinite alternate;}
+@keyframes snoopyBounce{from{transform:translateY(0) rotate(-4deg) scale(1);}to{transform:translateY(-12px) rotate(4deg) scale(1.08);}}
+.final-msg{
+  text-align:center;font-size:20px;font-weight:900;color:var(--green);
+  margin:10px 0;line-height:1.4;
+  animation:popIn .6s cubic-bezier(.17,.67,.3,1.4);
+}
+.final-sub{text-align:center;font-size:14px;color:var(--muted);margin-bottom:20px;}
+.stats-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:16px 0;}
+.stat-pill{
+  background:linear-gradient(135deg,#f0fdf4,#dcfce7);
+  border:2px solid var(--green);border-radius:50px;
+  padding:12px 22px;text-align:center;min-width:120px;
+  box-shadow:0 4px 12px rgba(26,122,58,.15);
+}
+.stat-pill .sv{font-size:28px;font-weight:900;color:var(--green);}
+.stat-pill .sl{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;}
+
+/* ══ SNOOPY CHARACTER ══ */
+.snoopy-char{text-align:center;font-size:52px;margin-bottom:8px;animation:snoopyBounce 1.2s ease-in-out infinite alternate;}
+
+/* ══ WELCOME SCREEN ══ */
+.welcome-balloon-wrap{
+  position:relative;width:100%;display:flex;justify-content:center;
+  margin-bottom:8px;overflow:hidden;
+}
+.welcome-title{
+  font-size:28px;font-weight:900;
+  background:linear-gradient(135deg,var(--red) 0%,#ff6020 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  line-height:1.2;text-align:center;margin-bottom:6px;
+  animation:popIn .7s cubic-bezier(.17,.67,.3,1.4);
+}
+.welcome-sub{font-size:14px;color:var(--muted);text-align:center;margin-bottom:16px;}
+
+/* ══ NEXT BTN FLOAT ══ */
+.next-btn-wrap{text-align:center;margin-top:18px;}
+
+/* ══ FADE IN ══ */
+.fade-in{animation:fadeIn .5s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:none;}}
+
+/* ══ PILL TAG ══ */
+.pill-tag{
+  display:inline-block;
+  background:linear-gradient(135deg,#fff3d4,#ffe5a0);
+  border:1px solid #e8b870;border-radius:50px;
+  padding:4px 14px;font-size:12px;font-weight:800;color:#a05810;
+  margin-bottom:16px;
+  box-shadow:0 2px 8px rgba(232,160,32,.2);
+}
+/* SVG Snoopy balloon */
+.snoopy-balloon-svg{filter:drop-shadow(0 8px 16px rgba(0,0,0,.18));}
+.balloon-bob{animation:balloonBob 3s ease-in-out infinite;}
+@keyframes balloonBob{0%,100%{transform:translateY(0) rotate(-2deg);}50%{transform:translateY(-14px) rotate(2deg);}}
+.balloon-bob-2{animation:balloonBob2 3.5s ease-in-out infinite;}
+@keyframes balloonBob2{0%,100%{transform:translateY(-6px) rotate(3deg);}50%{transform:translateY(8px) rotate(-3deg);}}
+
+/* ══ SURVEY ══ */
+.survey-card{margin-top:16px;}
+.survey-intro{
+  background:linear-gradient(135deg,#eff6ff,#dbeafe);
+  border:2px solid #93c5fd;border-radius:14px;
+  padding:14px 18px;font-size:13px;color:#1d4ed8;
+  margin-bottom:18px;line-height:1.6;
+}
+.survey-intro strong{font-size:14px;display:block;margin-bottom:4px;}
+.survey-section{margin-bottom:20px;}
+.survey-section-title{
+  font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--muted);border-bottom:1px solid var(--border);
+  padding-bottom:5px;margin-bottom:12px;
+}
+.survey-q{margin-bottom:14px;}
+.survey-q label.sq-label{
+  display:block;font-size:13px;font-weight:700;color:var(--text);
+  margin-bottom:7px;line-height:1.4;
+}
+/* Yes/No toggle */
+.sq-toggle{display:flex;gap:8px;}
+.sq-toggle input[type=radio]{display:none;}
+.sq-toggle label{
+  flex:1;text-align:center;padding:9px 0;border-radius:50px;
+  font-size:13px;font-weight:800;cursor:pointer;
+  border:2px solid var(--border);background:#f7f3e8;color:var(--muted);
+  transition:all .15s;user-select:none;
+}
+.sq-toggle input[type=radio]:checked+label{
+  background:linear-gradient(135deg,#22a050,#1a7a3a);
+  border-color:#1a7a3a;color:#fff;
+  box-shadow:0 3px 10px rgba(26,122,58,.3);
+}
+.sq-toggle input[type=radio][value="no"]:checked+label{
+  background:linear-gradient(135deg,#e83000,#cc2200);
+  border-color:#cc2200;color:#fff;
+  box-shadow:0 3px 10px rgba(204,34,0,.3);
+}
+/* Select dropdown */
+.sq-select{
+  width:100%;padding:10px 14px;font-size:13px;font-weight:600;
+  border:2px solid var(--border);border-radius:10px;
+  background:#fffdf5;color:var(--text);
+  appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a5c30' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;
+  padding-right:36px;cursor:pointer;
+  transition:border-color .2s;
+}
+.sq-select:focus{outline:none;border-color:var(--gold);}
+/* Checkbox consent */
+.sq-check-row{display:flex;align-items:flex-start;gap:10px;cursor:pointer;}
+.sq-check-row input[type=checkbox]{
+  width:18px;height:18px;margin-top:1px;cursor:pointer;
+  accent-color:var(--green);flex-shrink:0;
+}
+.sq-check-row span{font-size:13px;color:var(--text);font-weight:600;line-height:1.5;}
+/* Survey submitted state */
+.survey-thanks{
+  text-align:center;padding:20px 10px;
+  animation:popIn .6s cubic-bezier(.17,.67,.3,1.4);
+}
+.survey-thanks .ty-icon{font-size:56px;display:block;margin-bottom:10px;}
+.survey-thanks p{font-size:14px;color:var(--muted);line-height:1.6;}
+
+</style>
+</head>
+<body>
+
+<!-- Sky clouds background -->
+<div class="clouds-bg" id="clouds-bg"></div>
+<!-- Snowflakes -->
+<div class="snowflakes" id="snowflakes"></div>
+
+<!-- ════════════════════════════════════════
+     SCREEN 0 — WELCOME
+════════════════════════════════════════ -->
+<div class="screen active fade-in" id="scr-welcome">
+  <div class="game-header">
+    <div>
+      <div class="logo">🏅 Play To Win</div>
+      <div class="sub">Healthy Holiday Adventure</div>
+    </div>
+    <div class="snoopy-hat">🎄</div>
+  </div>
+
+  <div class="card">
+    <!-- Parade balloon SVGs: Snoopy (Joe Cool) + Explorer Snoopy, bobbing -->
+    <div class="welcome-balloon-wrap">
+      <!-- Main balloon: Joe Cool Snoopy in red shirt holding Woodstock -->
+      <svg class="snoopy-balloon-svg balloon-bob" width="170" height="200" viewBox="0 0 170 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <line x1="85" y1="198" x2="83" y2="168" stroke="#c0a060" stroke-width="1.5" stroke-dasharray="3,2"/>
+        <ellipse cx="85" cy="108" rx="50" ry="58" fill="white" stroke="#e0d8c8" stroke-width="1.5"/>
+        <ellipse cx="85" cy="138" rx="44" ry="26" fill="#cc2200"/>
+        <text x="68" y="144" font-size="10" font-family="Arial Black,sans-serif" font-weight="900" fill="white" letter-spacing="-0.3">JOE</text>
+        <text x="64" y="156" font-size="9" font-family="Arial Black,sans-serif" font-weight="900" fill="white" letter-spacing="-0.3">COOL</text>
+        <ellipse cx="85" cy="62" rx="36" ry="32" fill="white" stroke="#e0d8c8" stroke-width="1.5"/>
+        <ellipse cx="49" cy="72" rx="9" ry="15" fill="#1a1a1a"/>
+        <ellipse cx="121" cy="72" rx="9" ry="15" fill="#1a1a1a"/>
+        <ellipse cx="85" cy="74" rx="20" ry="13" fill="#f0e8d8"/>
+        <ellipse cx="85" cy="62" rx="7" ry="5.5" fill="#1a1a1a"/>
+        <!-- Cool sunglasses -->
+        <rect x="60" y="53" width="20" height="12" rx="5" fill="#111"/>
+        <rect x="84" y="53" width="20" height="12" rx="5" fill="#111"/>
+        <line x1="80" y1="59" x2="84" y2="59" stroke="#111" stroke-width="2"/>
+        <path d="M 72 83 Q 85 92 98 83" stroke="#8a6a50" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <!-- Santa hat -->
+        <ellipse cx="85" cy="34" rx="28" ry="5" fill="#cc2200"/>
+        <polygon points="85,2 65,34 105,34" fill="#cc2200"/>
+        <circle cx="85" cy="4" r="5" fill="white"/>
+        <!-- Arms -->
+        <ellipse cx="38" cy="112" rx="9" ry="18" fill="white" stroke="#e0d8c8" stroke-width="1.2" transform="rotate(-18,38,112)"/>
+        <ellipse cx="132" cy="112" rx="9" ry="18" fill="white" stroke="#e0d8c8" stroke-width="1.2" transform="rotate(18,132,112)"/>
+        <!-- Woodstock -->
+        <ellipse cx="26" cy="98" rx="9" ry="8" fill="#f5c800"/>
+        <ellipse cx="26" cy="91" rx="6" ry="5.5" fill="#f5c800"/>
+        <circle cx="23" cy="90" r="1.6" fill="#1a1a1a"/>
+        <path d="M 21 94 L 17 94 L 21 96 Z" fill="#e8900a"/>
+        <!-- Legs + feet -->
+        <rect x="68" y="160" width="14" height="26" rx="7" fill="white" stroke="#e0d8c8" stroke-width="1.2"/>
+        <rect x="88" y="160" width="14" height="26" rx="7" fill="white" stroke="#e0d8c8" stroke-width="1.2"/>
+        <ellipse cx="75" cy="188" rx="11" ry="6" fill="#1a1a1a"/>
+        <ellipse cx="95" cy="188" rx="11" ry="6" fill="#1a1a1a"/>
+      </svg>
+
+      <!-- Secondary balloon: Explorer/Pilgrim Snoopy (Thanksgiving) -->
+      <svg class="snoopy-balloon-svg balloon-bob-2" width="100" height="122" viewBox="0 0 100 122" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-top:48px;margin-left:-14px;">
+        <line x1="50" y1="120" x2="49" y2="100" stroke="#c0a060" stroke-width="1.2" stroke-dasharray="3,2"/>
+        <ellipse cx="50" cy="72" rx="32" ry="36" fill="white" stroke="#e0d8c8" stroke-width="1.2"/>
+        <ellipse cx="28" cy="82" rx="6.5" ry="10" fill="#1a1a1a"/>
+        <ellipse cx="72" cy="82" rx="6.5" ry="10" fill="#1a1a1a"/>
+        <ellipse cx="50" cy="42" rx="24" ry="20" fill="white" stroke="#e0d8c8" stroke-width="1.2"/>
+        <ellipse cx="50" cy="52" rx="14" ry="9" fill="#f0e8d8"/>
+        <ellipse cx="50" cy="40" rx="5.5" ry="4" fill="#1a1a1a"/>
+        <circle cx="43" cy="36" r="3.5" fill="#1a1a1a"/>
+        <circle cx="57" cy="36" r="3.5" fill="#1a1a1a"/>
+        <path d="M 42 56 Q 50 63 58 56" stroke="#8a6a50" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <!-- Green pilgrim/explorer hat -->
+        <ellipse cx="50" cy="23" rx="20" ry="4.5" fill="#2a7a2a"/>
+        <rect x="34" y="6" width="32" height="18" rx="3" fill="#2a7a2a"/>
+        <rect x="41" y="2" width="18" height="6" rx="2" fill="#f5c800"/>
+        <!-- Woodstock on hat brim -->
+        <ellipse cx="50" cy="14" rx="7" ry="5.5" fill="#f5c800"/>
+        <circle cx="47" cy="12" r="1.4" fill="#1a1a1a"/>
+        <!-- Red neckerchief -->
+        <path d="M 38 64 Q 50 70 62 64" stroke="#cc2200" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+        <!-- Legs -->
+        <rect x="38" y="102" width="10" height="16" rx="5" fill="white" stroke="#e0d8c8" stroke-width="1"/>
+        <rect x="52" y="102" width="10" height="16" rx="5" fill="white" stroke="#e0d8c8" stroke-width="1"/>
+        <ellipse cx="43" cy="119" rx="8" ry="4.5" fill="#1a1a1a"/>
+        <ellipse cx="57" cy="119" rx="8" ry="4.5" fill="#1a1a1a"/>
+      </svg>
+    </div>
+
+    <div class="welcome-title">Happy Holidays!<br>Let's Play &amp; Learn! 🎉</div>
+    <div class="welcome-sub">Join Snoopy &amp; Woodstock on a healthy adventure<br>this Thanksgiving &amp; Christmas season! 🦃🎄</div>
+
+    <div style="text-align:center;margin-bottom:16px;">
+      <span class="pill-tag">🎮 2 Games · 3 Questions · 1 Surprise Challenge</span>
+    </div>
+
+    <!-- ── PLAYER PROFILE ── -->
+    <div style="margin-bottom:18px;">
+      <div style="font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px;padding-bottom:5px;border-bottom:1px solid var(--border);">👤 Tell us a little about yourself</div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+        <!-- Country -->
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:5px;">🌏 Country of residence</label>
+          <select id="prof_country" class="sq-select">
+            <option value="" disabled selected>— Select —</option>
+            <option>Australia</option>
+            <option>Canada</option>
+            <option>China</option>
+            <option>Hong Kong</option>
+            <option>India</option>
+            <option>Indonesia</option>
+            <option>Japan</option>
+            <option>Malaysia</option>
+            <option>Philippines</option>
+            <option>Singapore</option>
+            <option>South Korea</option>
+            <option>Taiwan</option>
+            <option>Thailand</option>
+            <option>United Kingdom</option>
+            <option>United States</option>
+            <option>Vietnam</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <!-- Gender -->
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:5px;">⚧ Gender</label>
+          <select id="prof_gender" class="sq-select">
+            <option value="" disabled selected>— Select —</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Non-binary</option>
+            <option>Prefer not to say</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+        <!-- Age range -->
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:5px;">🎂 Age range</label>
+          <select id="prof_age" class="sq-select">
+            <option value="" disabled selected>— Select —</option>
+            <option>Under 18</option>
+            <option>18 – 24</option>
+            <option>25 – 34</option>
+            <option>35 – 44</option>
+            <option>45 – 54</option>
+            <option>55 – 64</option>
+            <option>65 or above</option>
+          </select>
+        </div>
+        <!-- Smoker -->
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:5px;">🚬 Do you smoke?</label>
+          <select id="prof_smoke" class="sq-select">
+            <option value="" disabled selected>— Select —</option>
+            <option>Yes, regularly</option>
+            <option>Occasionally</option>
+            <option>No / Ex-smoker</option>
+            <option>Prefer not to say</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Exercise -->
+      <div>
+        <label style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:5px;">🏃 Do you exercise regularly?</label>
+        <select id="prof_exercise" class="sq-select">
+          <option value="" disabled selected>— Select —</option>
+          <option>Yes, 4+ times a week</option>
+          <option>Yes, 2–3 times a week</option>
+          <option>Occasionally (once a week or less)</option>
+          <option>Rarely / Never</option>
+          <option>Prefer not to say</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-bottom:16px;">
+      <div style="font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;text-align:center;">Select Difficulty</div>
+      <div class="diff-row">
+        <div class="diff-chip easy">🟢 Easy</div>
+        <div class="diff-chip medium">🟡 Medium<span class="coming">Coming Soon</span></div>
+        <div class="diff-chip hard">🔴 Hard<span class="coming">Coming Soon</span></div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="startGame()" style="font-size:17px;padding:16px 44px;">🎯 Let's Go!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SCREEN 1 — WORD SEARCH
+════════════════════════════════════════ -->
+<div class="screen" id="scr-wordsearch">
+  <div class="game-header">
+    <div>
+      <div class="logo">🔍 Word Search</div>
+      <div class="sub">Game 1 of 2 · Easy Level</div>
+    </div>
+    <div class="snoopy-hat">🐶</div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Find the Healthy Words!</div>
+    <div class="section-sub">Click the <strong>first letter</strong> of a word, then click the <strong>last letter</strong> to confirm. On mobile, swipe across the word!</div>
+
+    <div id="ws-timer">⏱ 0s</div>
+
+    <div style="font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px;">Words to Find:</div>
+    <div class="ws-words" id="ws-word-list"></div>
+
+    <div id="ws-grid-wrap">
+      <div id="ws-grid"></div>
+    </div>
+
+    <div id="ws-status">👆 Click the first letter of a word to start</div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SCREEN 2 — WORD SEARCH COMPLETE
+════════════════════════════════════════ -->
+<div class="screen" id="scr-ws-done">
+  <div class="game-header">
+    <div>
+      <div class="logo">🎉 Well Done!</div>
+      <div class="sub">Word Search Complete</div>
+    </div>
+    <div class="snoopy-hat">🎊</div>
+  </div>
+  <div class="confetti-wrap" id="confetti1"></div>
+
+  <div class="card fade-in">
+    <div class="celebration-emoji">🐶🎉🏆</div>
+    <div style="text-align:center;font-size:15px;font-weight:700;color:var(--muted);margin-bottom:4px;">You found all the words in</div>
+    <div class="time-display" id="ws-time-result">0</div>
+    <div class="time-label">seconds</div>
+
+    <div style="background:#fff8e8;border:2px solid var(--gold);border-radius:12px;padding:14px 16px;font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.6;">
+      🦃 Snoopy says: <em style="color:var(--text);font-weight:700;">"Woof! Great job! Now let's test your health knowledge!"</em><br>
+      Remember the words you found — you'll need one later! 😉
+    </div>
+
+    <div class="next-btn-wrap">
+      <button class="btn btn-green" onclick="goTo('scr-quiz');qIndex=0;qScore=0;qAnswered=false;renderQuestion();">Next: Health Quiz 🧠</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SCREEN 3 — HEALTH QUIZ
+════════════════════════════════════════ -->
+<div class="screen" id="scr-quiz">
+  <div class="game-header">
+    <div>
+      <div class="logo">🧠 Health Quiz</div>
+      <div class="sub">Game 2 of 2 · 3 Questions</div>
+    </div>
+    <div class="snoopy-hat">🎄</div>
+  </div>
+
+  <div class="card fade-in">
+    <div class="q-progress" id="q-progress"></div>
+    <div class="q-num" id="q-num">Question 1 of 3</div>
+    <div class="q-text" id="q-text"></div>
+    <div class="q-options" id="q-options"></div>
+    <div class="q-feedback" id="q-feedback"></div>
+    <div class="next-btn-wrap">
+      <button class="btn btn-blue" id="q-next-btn" onclick="nextQuestion()" style="display:none;">Next Question →</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <div class="snoopy-char">🐶🎅🦃</div>
+    <div style="text-align:center;font-size:13px;color:var(--muted);">Snoopy &amp; friends are cheering you on!</div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SCREEN 4 — QUIZ RESULTS
+════════════════════════════════════════ -->
+<div class="screen" id="scr-quiz-done">
+  <div class="game-header">
+    <div>
+      <div class="logo">📊 Quiz Results</div>
+      <div class="sub">Nice work!</div>
+    </div>
+    <div class="snoopy-hat">🌟</div>
+  </div>
+  <div class="confetti-wrap" id="confetti2"></div>
+
+  <div class="card fade-in">
+    <div class="celebration-emoji">🐾🎊🌟</div>
+    <div class="score-big" id="quiz-score">0</div>
+    <div class="score-label">out of 3 correct</div>
+    <div id="quiz-score-msg" style="text-align:center;font-size:14px;color:var(--muted);margin-bottom:16px;"></div>
+
+    <div style="background:#fff8e8;border:2px solid var(--gold);border-radius:12px;padding:14px 16px;font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.6;">
+      🎄 Charlie Brown says: <em style="color:var(--text);font-weight:700;">"Good grief… I mean, good job! One last challenge awaits!"</em>
+    </div>
+
+    <div class="next-btn-wrap">
+      <button class="btn btn-primary" onclick="goTo('scr-recall')">Final Challenge 🧠</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SCREEN 5 — MEMORY RECALL
+════════════════════════════════════════ -->
+<div class="screen" id="scr-recall">
+  <div class="game-header">
+    <div>
+      <div class="logo">🧩 Memory Test</div>
+      <div class="sub">Bonus Round</div>
+    </div>
+    <div class="snoopy-hat">🐾</div>
+  </div>
+
+  <div class="card fade-in">
+    <div class="section-title">What do you remember?</div>
+    <div class="section-sub">Can you recall any word from the Word Search game?</div>
+
+    <div class="recall-hint">
+      🤔 Think back to the health words you found in Game 1. Type <strong>any one</strong> of them below — your answer is not case-sensitive!
+    </div>
+
+    <label style="font-size:13px;font-weight:700;color:var(--muted);display:block;margin-bottom:6px;">Type a word from Game 1:</label>
+    <input type="text" id="recall-input" placeholder="" autocomplete="off" autocorrect="off" spellcheck="false" oninput="this.value=this.value.toUpperCase()">
+    <div id="recall-result"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-gold" onclick="checkRecall()">✅ Check Answer</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <div class="snoopy-char">🐶💭</div>
+    <div style="text-align:center;font-size:13px;color:var(--muted);">Snoopy is thinking… are you?</div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SCREEN 6 — FINAL RESULTS
+════════════════════════════════════════ -->
+<div class="screen" id="scr-final">
+  <div class="game-header">
+    <div>
+      <div class="logo">🏆 Final Results</div>
+      <div class="sub">Play To Win — Adventure Complete!</div>
+    </div>
+    <div class="snoopy-hat">🎄</div>
+  </div>
+  <div class="confetti-wrap" id="confetti3"></div>
+
+  <div class="card fade-in">
+    <div class="snoopy-art">🐶🎅🏆</div>
+    <div class="final-msg" id="final-msg">Amazing! You're a Health Champion!</div>
+    <div class="final-sub" id="final-sub">Snoopy &amp; the gang are proud of you this holiday season!</div>
+
+    <div class="stats-row">
+      <div class="stat-pill">
+        <div class="sv" id="final-time">—</div>
+        <div class="sl">Word Search</div>
+      </div>
+      <div class="stat-pill">
+        <div class="sv" id="final-quiz">—</div>
+        <div class="sl">Quiz Score</div>
+      </div>
+      <div class="stat-pill">
+        <div class="sv" id="final-recall">—</div>
+        <div class="sl">Memory</div>
+      </div>
+    </div>
+
+    <div style="background:#f0fdf4;border:2px solid #86efac;border-radius:12px;padding:14px 16px;font-size:13px;color:#15803d;margin-bottom:16px;line-height:1.7;">
+      🎄 <strong>Happy Holidays from Play To Win!</strong><br>
+      Remember: eat well 🥦, move more 🏃, stay hydrated 💧, and cherish your loved ones this season! 🦃🎄
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="restartGame()">🔄 Play Again</button>
+      <a class="btn btn-blue" href="healthplay-asia-deck.html" target="_blank" rel="noopener" style="text-decoration:none;">📋 View Deck</a>
+    </div>
+
+    <!-- Share buttons -->
+    <div style="margin-top:18px;text-align:center;">
+      <div style="font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;">🎉 Share the fun!</div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <a id="share-whatsapp" href="#" target="_blank" rel="noopener"
+          style="display:flex;align-items:center;gap:8px;padding:12px 22px;border-radius:50px;
+                 background:linear-gradient(135deg,#25d366,#1da851);color:#fff;
+                 font-size:14px;font-weight:800;text-decoration:none;
+                 box-shadow:0 4px 14px rgba(37,211,102,.4);transition:transform .15s;"
+          onmouseover="this.style.transform='translateY(-2px)'"
+          onmouseout="this.style.transform='none'">
+          <svg width="20" height="20" viewBox="0 0 32 32" fill="white"><path d="M16 1C7.716 1 1 7.716 1 16c0 2.628.68 5.1 1.868 7.253L1 31l7.97-1.845A14.94 14.94 0 0016 31c8.284 0 15-6.716 15-15S24.284 1 16 1zm0 27.4a12.34 12.34 0 01-6.3-1.728l-.452-.27-4.73 1.096 1.12-4.615-.296-.472A12.36 12.36 0 013.6 16c0-6.838 5.562-12.4 12.4-12.4S28.4 9.162 28.4 16 22.838 28.4 16 28.4zm6.8-9.28c-.373-.187-2.206-1.088-2.548-1.212-.342-.124-.59-.187-.839.187-.248.374-.963 1.212-1.18 1.46-.218.248-.435.28-.808.093-.373-.187-1.575-.58-2.998-1.85-1.108-.988-1.856-2.208-2.073-2.582-.218-.374-.023-.576.164-.762.168-.168.373-.436.56-.654.187-.218.249-.374.374-.623.124-.248.062-.467-.031-.654-.093-.187-.839-2.022-1.149-2.769-.303-.727-.61-.628-.839-.64l-.715-.012c-.248 0-.653.093-.996.467s-1.305 1.275-1.305 3.11 1.336 3.608 1.523 3.856c.187.248 2.628 4.014 6.37 5.63.89.384 1.584.614 2.126.786.893.284 1.706.244 2.348.148.716-.107 2.206-.902 2.517-1.773.311-.871.311-1.618.218-1.773-.093-.156-.342-.249-.715-.436z"/></svg>
+          WhatsApp
+        </a>
+        <a id="share-facebook" href="#" target="_blank" rel="noopener"
+          style="display:flex;align-items:center;gap:8px;padding:12px 22px;border-radius:50px;
+                 background:linear-gradient(135deg,#1877f2,#0c5dc7);color:#fff;
+                 font-size:14px;font-weight:800;text-decoration:none;
+                 box-shadow:0 4px 14px rgba(24,119,242,.4);transition:transform .15s;"
+          onmouseover="this.style.transform='translateY(-2px)'"
+          onmouseout="this.style.transform='none'">
+          <svg width="20" height="20" viewBox="0 0 32 32" fill="white"><path d="M29 16.001C29 8.82 23.18 3 16 3S3 8.82 3 16.001c0 6.512 4.776 11.912 11.016 12.85V19.89H10.63v-3.889h3.386v-2.966c0-3.342 1.99-5.19 5.038-5.19 1.459 0 2.985.26 2.985.26v3.28h-1.681c-1.657 0-2.174 1.028-2.174 2.082v2.503h3.7l-.591 3.889h-3.109v8.961C24.224 27.913 29 22.513 29 16.001z"/></svg>
+          Facebook
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SURVEY CARD ── -->
+  <div class="card survey-card fade-in" id="survey-card">
+    <div class="survey-intro">
+      <strong>📋 Quick Health Awareness Survey</strong>
+      You just showed great health knowledge! Help us understand your health habits better — this takes under 60 seconds and is completely anonymous. 🐾
+    </div>
+
+    <div id="survey-form">
+
+      <!-- Section 1: Health Habits -->
+      <div class="survey-section">
+        <div class="survey-section-title">🩺 Health Habits</div>
+
+        <div class="survey-q">
+          <label class="sq-label" for="">Do you go for a full body check-up every year?</label>
+          <div class="sq-toggle">
+            <input type="radio" name="sq_bodycheckup" id="sq_bc_yes" value="yes">
+            <label for="sq_bc_yes">✅ Yes</label>
+            <input type="radio" name="sq_bodycheckup" id="sq_bc_no" value="no">
+            <label for="sq_bc_no">❌ No</label>
+          </div>
+        </div>
+
+        <div class="survey-q">
+          <label class="sq-label">Do you currently have basic health insurance?</label>
+          <div class="sq-toggle">
+            <input type="radio" name="sq_insurance" id="sq_ins_yes" value="yes">
+            <label for="sq_ins_yes">✅ Yes</label>
+            <input type="radio" name="sq_insurance" id="sq_ins_no" value="no">
+            <label for="sq_ins_no">❌ No</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: Lifestyle -->
+      <div class="survey-section">
+        <div class="survey-section-title">🚗 Lifestyle</div>
+
+        <div class="survey-q">
+          <label class="sq-label">Do you own a car?</label>
+          <div class="sq-toggle">
+            <input type="radio" name="sq_car" id="sq_car_yes" value="yes">
+            <label for="sq_car_yes">✅ Yes</label>
+            <input type="radio" name="sq_car" id="sq_car_no" value="no">
+            <label for="sq_car_no">❌ No</label>
+          </div>
+        </div>
+
+        <div class="survey-q">
+          <label class="sq-label">How frequently do you travel (leisure or business)?</label>
+          <select class="sq-select" id="sq_travel">
+            <option value="" disabled selected>— Select frequency —</option>
+            <option value="rarely">Rarely (once a year or less)</option>
+            <option value="occasional">Occasionally (2–4 times a year)</option>
+            <option value="frequent">Frequently (5–10 times a year)</option>
+            <option value="very_frequent">Very frequently (10+ times a year)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Section 3: Health Content Interest -->
+      <div class="survey-section">
+        <div class="survey-section-title">📰 Health Content</div>
+
+        <div class="survey-q">
+          <label class="sq-label">Are you interested in receiving healthcare news &amp; tips?</label>
+          <div class="sq-toggle">
+            <input type="radio" name="sq_newsfeed" id="sq_nf_yes" value="yes">
+            <label for="sq_nf_yes">✅ Yes</label>
+            <input type="radio" name="sq_newsfeed" id="sq_nf_no" value="no">
+            <label for="sq_nf_no">❌ No</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 4: Consent & Subscription -->
+      <div class="survey-section">
+        <div class="survey-section-title">🔔 Notifications &amp; Subscription</div>
+
+        <div class="survey-q">
+          <label class="sq-check-row" for="sq_push">
+            <input type="checkbox" id="sq_push">
+            <span>I consent to receiving marketing push notifications from Play To Win about health promotions, tips, and offers.</span>
+          </label>
+        </div>
+
+        <div class="survey-q">
+          <label class="sq-check-row" for="sq_subscribe">
+            <input type="checkbox" id="sq_subscribe">
+            <span>I'd like to subscribe to the Play To Win healthcare newsfeed for regular health articles and updates.</span>
+          </label>
+        </div>
+
+        <!-- Email address -->
+        <div class="survey-q" style="margin-top:6px;">
+          <label class="sq-label" for="sq_email">
+            📧 Email address
+            <span style="font-weight:600;color:var(--muted);font-size:12px;">(optional — only if you opted in above)</span>
+          </label>
+          <input type="email" id="sq_email"
+            placeholder="yourname@email.com"
+            style="width:100%;padding:12px 14px;font-size:14px;font-weight:600;
+                   border:2px solid var(--border);border-radius:10px;
+                   background:#fffdf5;color:var(--text);outline:none;
+                   transition:border-color .2s;font-family:inherit;"
+            onfocus="this.style.borderColor='var(--gold)'"
+            onblur="this.style.borderColor='var(--border)'"
+          >
+        </div>
+
+        <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 14px;font-size:11px;color:#92400e;margin-top:10px;line-height:1.6;">
+          🔒 <strong>Privacy notice:</strong> Your responses are anonymous. Your email is only used to send you the content you opted into above, and will never be shared with third parties.
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:4px;">
+        <button class="btn btn-green" onclick="submitSurvey()" style="padding:14px 36px;">📨 Submit Survey</button>
+        <button class="btn" style="background:#f0f0f0;color:#888;padding:14px 24px;font-size:14px;" onclick="skipSurvey()">Skip</button>
+      </div>
+
+    </div><!-- /#survey-form -->
+
+    <!-- Thank-you state (hidden until submit) -->
+    <div class="survey-thanks" id="survey-thanks" style="display:none;">
+      <span class="ty-icon">🐶🎉</span>
+      <div style="font-size:20px;font-weight:900;color:var(--green);margin-bottom:8px;">Thank you!</div>
+      <p>Snoopy says: <em style="color:var(--text);font-weight:700;">"Woof! Your feedback makes the world a healthier place!"</em></p>
+      <p style="margin-top:10px;">Happy holidays &amp; stay healthy! 🦃🎄</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ════════════════════════════════════════
+// SNOWFLAKES
+// ════════════════════════════════════════
+(function(){
+  // Clouds
+  const cloudWrap = document.getElementById('clouds-bg');
+  const cloudData = [
+    {w:200,h:60,top:'8%',dur:28,delay:0},
+    {w:140,h:44,top:'18%',dur:22,delay:5},
+    {w:280,h:70,top:'30%',dur:35,delay:10},
+    {w:120,h:38,top:'50%',dur:20,delay:3},
+    {w:220,h:55,top:'65%',dur:30,delay:14},
+    {w:160,h:48,top:'80%',dur:25,delay:8},
+  ];
+  cloudData.forEach(cd=>{
+    const c=document.createElement('div');
+    c.className='cloud';
+    c.style.width=cd.w+'px';
+    c.style.height=cd.h+'px';
+    c.style.top=cd.top;
+    c.style.animationDuration=cd.dur+'s';
+    c.style.animationDelay='-'+cd.delay+'s';
+    c.style.opacity=(0.35+Math.random()*0.3).toFixed(2);
+    cloudWrap.appendChild(c);
+  });
+
+  // Snowflakes
+  const wrap = document.getElementById('snowflakes');
+  const flakes = ['❄','❅','❆','✦','·'];
+  for(let i=0;i<28;i++){
+    const sf = document.createElement('div');
+    sf.className='sf';
+    sf.textContent = flakes[Math.floor(Math.random()*flakes.length)];
+    sf.style.left = Math.random()*100+'%';
+    sf.style.animationDuration = (5+Math.random()*9)+'s';
+    sf.style.animationDelay = '-'+(Math.random()*10)+'s';
+    sf.style.fontSize = (0.7+Math.random()*1.1)+'em';
+    sf.style.opacity = (0.5+Math.random()*0.4).toFixed(2);
+    wrap.appendChild(sf);
+  }
+})();
+
+// ════════════════════════════════════════
+// WORD SEARCH SETUP
+// ════════════════════════════════════════
+const WS_WORDS = [
+  'YOGA',      // exercise
+  'WALKING',   // exercise
+  'OATS',      // food — lowers cholesterol
+  'SALMON',    // food — omega-3
+  'BROCCOLI',  // healthy food
+  'FIBER',     // health concept
+  'WATER',     // health concept
+  'SLEEP',     // health concept
+];
+
+const GRID_SIZE = 14;  // large enough for all words without crowding
+
+let wsGrid = [];
+let wsPlaced = [];
+let wsFound = new Set();
+let wsStartCell = null;
+let wsTimerInterval = null;
+let wsSeconds = 0;
+let wsAllFound = false;
+
+// ── Core placement: try every possible (r,c) for a given word+direction ──
+function tryPlaceWord(word, dr, dc, grid){
+  // Build the full list of valid start positions, then shuffle
+  const positions = [];
+  for(let r=0;r<GRID_SIZE;r++){
+    for(let c=0;c<GRID_SIZE;c++){
+      const endR = r + dr*(word.length-1);
+      const endC = c + dc*(word.length-1);
+      if(endR<0||endR>=GRID_SIZE||endC<0||endC>=GRID_SIZE) continue;
+      let ok = true;
+      for(let i=0;i<word.length;i++){
+        const rr=r+dr*i, cc=c+dc*i;
+        if(grid[rr][cc]!=='' && grid[rr][cc]!==word[i]){ ok=false; break; }
+      }
+      if(ok) positions.push({r,c});
+    }
+  }
+  if(positions.length===0) return null;
+  // Pick a random valid position
+  const {r,c} = positions[Math.floor(Math.random()*positions.length)];
+  const cells=[];
+  for(let i=0;i<word.length;i++){
+    grid[r+dr*i][c+dc*i] = word[i];
+    cells.push({r:r+dr*i, c:c+dc*i});
+  }
+  return cells;
+}
+
+function buildWordSearch(){
+  // Retry the whole board until every word is successfully placed
+  // (usually succeeds first try with a 14×14 grid + 4 directions)
+  for(let boardAttempt=0; boardAttempt<50; boardAttempt++){
+    const grid = Array.from({length:GRID_SIZE}, ()=>Array(GRID_SIZE).fill(''));
+    const placed = [];
+    // Only horizontal (→) and vertical (↓) — easiest to see and find
+    const DIRS = [[0,1],[1,0],[0,-1],[-1,0]];
+
+    let allOk = true;
+    // Sort words longest-first so BROCCOLI/WALKING get priority
+    const sortedWords = WS_WORDS.slice().sort((a,b)=>b.length-a.length);
+    for(const word of sortedWords){
+      // Try each direction; if all fail, this board attempt fails
+      const shuffled = DIRS.slice().sort(()=>Math.random()-0.5);
+      let cells = null;
+      for(const [dr,dc] of shuffled){
+        cells = tryPlaceWord(word, dr, dc, grid);
+        if(cells) break;
+      }
+      if(!cells){ allOk=false; break; }
+      placed.push({word, cells});
+    }
+
+    if(allOk){
+      // Restore original word order for the UI list
+      wsPlaced = WS_WORDS.map(w => placed.find(p=>p.word===w));
+      wsGrid = grid;
+      // Fill blanks
+      const alpha='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      for(let r=0;r<GRID_SIZE;r++)
+        for(let c=0;c<GRID_SIZE;c++)
+          if(!wsGrid[r][c]) wsGrid[r][c]=alpha[Math.floor(Math.random()*26)];
+      return; // success
+    }
+  }
+  // Should never reach here with a 14×14 grid
+  console.error('buildWordSearch: failed after 50 attempts');
+}
+
+function renderWordSearch(){
+  buildWordSearch();
+
+  // Word list
+  const wl = document.getElementById('ws-word-list');
+  wl.innerHTML='';
+  WS_WORDS.forEach(w=>{
+    const span=document.createElement('span');
+    span.className='ws-word';
+    span.id='wsw-'+w;
+    span.textContent=w;
+    wl.appendChild(span);
+  });
+
+  // Grid
+  const grid = document.getElementById('ws-grid');
+  grid.style.gridTemplateColumns=`repeat(${GRID_SIZE},30px)`;
+  grid.innerHTML='';
+  for(let r=0;r<GRID_SIZE;r++){
+    for(let c=0;c<GRID_SIZE;c++){
+      const cell=document.createElement('div');
+      cell.className='ws-cell';
+      cell.dataset.r=r;
+      cell.dataset.c=c;
+      cell.textContent=wsGrid[r][c];
+      cell.addEventListener('click',wsOnClick);
+      cell.addEventListener('touchstart',wsTouchStart,{passive:true});
+      cell.addEventListener('touchmove',wsTouchMove,{passive:false});
+      cell.addEventListener('touchend',wsTouchEnd,{passive:true});
+      grid.appendChild(cell);
+    }
+  }
+
+  wsFound=new Set();
+  wsStartCell=null;
+  wsAllFound=false;
+}
+
+function wsGetCell(r,c){
+  return document.querySelector(`#ws-grid .ws-cell[data-r='${r}'][data-c='${c}']`);
+}
+
+// Snap (r1,c1)→(r2,c2) to the nearest valid axis (H, V, or 45° diagonal)
+// and return the cells along that line.
+function wsCellsInLine(r1,c1,r2,c2){
+  const dr=r2-r1, dc=c2-c1;
+  if(dr===0&&dc===0) return [{r:r1,c:c1}];
+
+  // Determine dominant axis by snapping
+  const absDr=Math.abs(dr), absDc=Math.abs(dc);
+  let sr,sc,len;
+  if(absDr===0){          sr=0; sc=dc>0?1:-1; len=absDc; }
+  else if(absDc===0){     sc=0; sr=dr>0?1:-1; len=absDr; }
+  else if(absDr===absDc){ sr=dr>0?1:-1; sc=dc>0?1:-1; len=absDr; }
+  else if(absDr>absDc){   sr=dr>0?1:-1; sc=0; len=absDr; } // snap to vertical
+  else {                  sc=dc>0?1:-1; sr=0; len=absDc; } // snap to horizontal
+
+  const cells=[];
+  for(let i=0;i<=len;i++) cells.push({r:r1+sr*i,c:c1+sc*i});
+  return cells;
+}
+
+function wsClearSelection(){
+  document.querySelectorAll('#ws-grid .ws-cell.selecting').forEach(c=>c.classList.remove('selecting'));
+}
+
+function wsHighlightSelection(r1,c1,r2,c2){
+  wsClearSelection();
+  const cells=wsCellsInLine(r1,c1,r2,c2);
+  cells.forEach(({r,c})=>{
+    const el=wsGetCell(r,c);
+    if(el&&!el.classList.contains('found-cell')) el.classList.add('selecting');
+  });
+}
+
+function wsCheckSelection(r1,c1,r2,c2){
+  const cells=wsCellsInLine(r1,c1,r2,c2);
+  const word=cells.map(({r,c})=>wsGrid[r][c]).join('');
+  const wordRev=[...word].reverse().join('');
+  for(const p of wsPlaced){
+    if(wsFound.has(p.word)) continue;
+    if(p.word===word||p.word===wordRev){
+      wsFound.add(p.word);
+      p.cells.forEach(({r,c})=>{
+        const el=wsGetCell(r,c);
+        if(el){el.classList.remove('selecting');el.classList.add('found-cell');}
+      });
+      const wl=document.getElementById('wsw-'+p.word);
+      if(wl) wl.classList.add('found');
+      document.getElementById('ws-status').textContent=`✅ Found "${p.word}"! ${WS_WORDS.length-wsFound.size} remaining`;
+      if(wsFound.size===WS_WORDS.length) wsComplete();
+      wsStartCell=null;
+      return;
+    }
+  }
+  wsClearSelection();
+  wsStartCell=null;
+  document.getElementById('ws-status').textContent='❌ Not a word — try again!';
+}
+
+// ── Click-to-start, click-to-end interaction ──────────────────────────────
+function wsCellFromEvent(e){
+  // Handle both direct cell clicks and clicks on child text nodes
+  const el = e.target.closest ? e.target.closest('.ws-cell') : e.target;
+  if(!el||!el.dataset.r) return null;
+  return {r:+el.dataset.r, c:+el.dataset.c};
+}
+
+function wsOnClick(e){
+  const cell = wsCellFromEvent(e);
+  if(!cell) return;
+  if(!wsStartCell){
+    // First click — set anchor
+    wsStartCell = cell;
+    wsHighlightSelection(cell.r,cell.c,cell.r,cell.c);
+    document.getElementById('ws-status').textContent='🔵 Start selected — now click the last letter!';
+  } else {
+    // Second click — confirm selection
+    wsCheckSelection(wsStartCell.r,wsStartCell.c,cell.r,cell.c);
+    // wsStartCell is cleared inside wsCheckSelection
+  }
+}
+
+// ── Touch: swipe across the grid ─────────────────────────────────────────
+let wsTouchAnchor=null;
+function wsTouchStart(e){
+  const touch=e.touches[0];
+  const target=document.elementFromPoint(touch.clientX,touch.clientY);
+  if(!target||!target.closest('.ws-cell')) return;
+  const cell=target.closest('.ws-cell');
+  wsTouchAnchor={r:+cell.dataset.r,c:+cell.dataset.c};
+  wsHighlightSelection(wsTouchAnchor.r,wsTouchAnchor.c,wsTouchAnchor.r,wsTouchAnchor.c);
+}
+function wsTouchMove(e){
+  if(!wsTouchAnchor) return;
+  e.preventDefault();
+  const touch=e.touches[0];
+  const target=document.elementFromPoint(touch.clientX,touch.clientY);
+  if(!target) return;
+  const cell=target.closest ? target.closest('.ws-cell') : null;
+  if(!cell||!cell.dataset.r) return;
+  wsHighlightSelection(wsTouchAnchor.r,wsTouchAnchor.c,+cell.dataset.r,+cell.dataset.c);
+}
+function wsTouchEnd(e){
+  if(!wsTouchAnchor) return;
+  const touch=e.changedTouches[0];
+  const target=document.elementFromPoint(touch.clientX,touch.clientY);
+  const cell=target ? (target.closest ? target.closest('.ws-cell') : null) : null;
+  const endR = cell&&cell.dataset.r ? +cell.dataset.r : wsTouchAnchor.r;
+  const endC = cell&&cell.dataset.c ? +cell.dataset.c : wsTouchAnchor.c;
+  wsCheckSelection(wsTouchAnchor.r,wsTouchAnchor.c,endR,endC);
+  wsTouchAnchor=null;
+  wsClearSelection();
+}
+
+function wsStartTimer(){
+  wsSeconds=0;
+  document.getElementById('ws-timer').textContent='⏱ 0s';
+  wsTimerInterval=setInterval(()=>{
+    wsSeconds++;
+    document.getElementById('ws-timer').textContent='⏱ '+wsSeconds+'s';
+  },1000);
+}
+
+function wsComplete(){
+  clearInterval(wsTimerInterval);
+  wsAllFound=true;
+  document.getElementById('ws-status').textContent='🎉 You found all the words!';
+  document.getElementById('ws-time-result').textContent=wsSeconds;
+  setTimeout(()=>{
+    goTo('scr-ws-done');
+    launchConfetti('confetti1');
+  },600);
+}
+
+// ════════════════════════════════════════
+// QUIZ DATA
+// ════════════════════════════════════════
+const QUESTIONS=[
+  {
+    q:"How many cups of water should most adults drink per day, in general?",
+    opts:["2–4 cups","6–8 cups","15–20 cups","Just drink when thirsty, no set amount"],
+    correct:1,
+    exp:"✅ Most health guidelines recommend about 6–8 cups (roughly 1.5–2 litres) of water per day for general adults, though needs vary by body size and activity."
+  },
+  {
+    q:"Which type of exercise is known to best help lower LDL (bad) cholesterol?",
+    opts:["Weightlifting only","Aerobic exercise (e.g. brisk walking, cycling, swimming)","High-impact sprinting only","Stretching &amp; yoga only"],
+    correct:1,
+    exp:"✅ Regular aerobic exercise — such as brisk walking, cycling, or swimming — is most consistently linked to raising HDL (good) cholesterol and lowering LDL (bad) cholesterol."
+  },
+  {
+    q:"Which of these foods can be a healthy replacement for refined sugar or high-carb snacks?",
+    opts:["White bread and soda","Fresh fruit, nuts, and oats","Fruit-flavoured candy","Deep-fried chips"],
+    correct:1,
+    exp:"✅ Fresh fruit provides natural sugars with fibre; nuts offer healthy fats and protein; oats are a low-glycaemic complex carb — all much better choices than refined sugars."
+  }
+];
+
+let qIndex=0;
+let qScore=0;
+let qAnswered=false;
+
+function renderQuestion(){
+  const q=QUESTIONS[qIndex];
+  document.getElementById('q-num').textContent=`Question ${qIndex+1} of ${QUESTIONS.length}`;
+  document.getElementById('q-text').innerHTML=q.q;
+
+  // Progress dots
+  const prog=document.getElementById('q-progress');
+  prog.innerHTML='';
+  QUESTIONS.forEach((_,i)=>{
+    const dot=document.createElement('div');
+    dot.className='q-dot'+(i<qIndex?' done':i===qIndex?' active':'');
+    prog.appendChild(dot);
+  });
+
+  const opts=document.getElementById('q-options');
+  opts.innerHTML='';
+  q.opts.forEach((opt,i)=>{
+    const btn=document.createElement('div');
+    btn.className='q-opt';
+    btn.innerHTML=`<span style="min-width:22px;height:22px;border-radius:50%;background:#e8d8b0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;">${String.fromCharCode(65+i)}</span>${opt}`;
+    btn.onclick=()=>answerQuestion(i);
+    opts.appendChild(btn);
+  });
+
+  document.getElementById('q-feedback').classList.remove('show','ok','wrong');
+  document.getElementById('q-feedback').textContent='';
+  document.getElementById('q-next-btn').style.display='none';
+  qAnswered=false;
+}
+
+function answerQuestion(i){
+  if(qAnswered) return;
+  qAnswered=true;
+  const q=QUESTIONS[qIndex];
+  const opts=document.querySelectorAll('#q-options .q-opt');
+  opts.forEach((o,idx)=>{
+    o.classList.add('disabled');
+    o.style.cursor='default';
+    if(idx===q.correct) o.classList.add('correct');
+    else if(idx===i&&i!==q.correct) o.classList.add('wrong');
+  });
+
+  const fb=document.getElementById('q-feedback');
+  if(i===q.correct){
+    qScore++;
+    fb.innerHTML=q.exp;
+    fb.className='q-feedback show ok';
+  } else {
+    fb.innerHTML='❌ Not quite! '+q.exp;
+    fb.className='q-feedback show wrong';
+  }
+
+  const nextBtn=document.getElementById('q-next-btn');
+  if(qIndex<QUESTIONS.length-1){
+    nextBtn.textContent='Next Question →';
+    nextBtn.style.display='inline-block';
+  } else {
+    nextBtn.textContent='See My Score 🏆';
+    nextBtn.style.display='inline-block';
+  }
+}
+
+function nextQuestion(){
+  qIndex++;
+  if(qIndex>=QUESTIONS.length){
+    // Show results
+    document.getElementById('quiz-score').textContent=qScore+'/3';
+    const msgs=['Keep learning — every step counts! 🌱','Great effort! Snoopy is impressed! 🐾','Perfect score! You\'re a Health Champion! 🏆'];
+    document.getElementById('quiz-score-msg').textContent=msgs[qScore] || msgs[0];
+    goTo('scr-quiz-done');
+    launchConfetti('confetti2');
+  } else {
+    renderQuestion();
+  }
+}
+
+// ════════════════════════════════════════
+// RECALL CHECK
+// ════════════════════════════════════════
+function checkRecall(){
+  const val=document.getElementById('recall-input').value.trim().toUpperCase();
+  const res=document.getElementById('recall-result');
+  if(!val){
+    res.innerHTML='<div style="color:var(--red);font-size:13px;font-weight:700;padding:8px 0;">Please type a word first!</div>';
+    return;
+  }
+  const match=WS_WORDS.includes(val);
+  // Store result
+  window._recallCorrect=match;
+  window._recallWord=val;
+
+  if(match){
+    res.innerHTML=`<div style="background:#d4f7e0;border:2px solid var(--green);border-radius:10px;padding:12px 14px;font-size:14px;font-weight:700;color:var(--green);">✅ "${val}" — Yes! That was in the game! Great memory! 🧠</div>`;
+  } else {
+    res.innerHTML=`<div style="background:#ffd4d4;border:2px solid var(--red);border-radius:10px;padding:12px 14px;font-size:14px;font-weight:700;color:var(--red);">❌ "${val}" — That word wasn't in the game. The words were: ${WS_WORDS.join(', ')}.</div>`;
+  }
+
+  setTimeout(()=>showFinalResults(),1600);
+}
+
+// ════════════════════════════════════════
+// FINAL RESULTS
+// ════════════════════════════════════════
+function showFinalResults(){
+  document.getElementById('final-time').textContent=wsSeconds+'s';
+  document.getElementById('final-quiz').textContent=qScore+'/3';
+  document.getElementById('final-recall').textContent=window._recallCorrect?'✅':'❌';
+
+  const total=(qScore===3&&window._recallCorrect);
+  if(total){
+    document.getElementById('final-msg').textContent='🏆 Perfect Score! You\'re a Health Champion!';
+    document.getElementById('final-sub').textContent='Snoopy & the whole Peanuts gang salute you this holiday season! 🎄🦃';
+  } else if(qScore>=2){
+    document.getElementById('final-msg').textContent='🌟 Excellent Effort! Almost Perfect!';
+    document.getElementById('final-sub').textContent='Snoopy says woof — that was pawsome! 🐾';
+  } else {
+    document.getElementById('final-msg').textContent='🌱 Well Done! Keep Learning!';
+    document.getElementById('final-sub').textContent='Every game makes you healthier and smarter! 🎄';
+  }
+
+  // Build share URLs with score summary
+  const shareText = encodeURIComponent(
+    `🏅 I just played Play To Win — a healthy holiday game by Hermes Tang!\n` +
+    `🔍 Word Search: ${wsSeconds}s  🧠 Quiz: ${qScore}/3  🏆 Memory: ${window._recallCorrect?'✅':'❌'}\n` +
+    `Give it a try and test YOUR health knowledge! 🦃🎄`
+  );
+  const shareUrl = encodeURIComponent('https://playtowin.health'); // placeholder URL
+  document.getElementById('share-whatsapp').href =
+    `https://wa.me/?text=${shareText}`;
+  document.getElementById('share-facebook').href =
+    `https://www.facebook.com/sharer/sharer.php?u=${shareUrl}&quote=${shareText}`;
+
+  goTo('scr-final');
+  launchConfetti('confetti3');
+}
+
+// ════════════════════════════════════════
+// CONFETTI
+// ════════════════════════════════════════
+function launchConfetti(id){
+  const wrap=document.getElementById(id);
+  wrap.innerHTML='';
+  const colors=['#cc2200','#e8a020','#1a7a3a','#1a4fa0','#f0d060','#ff6b6b','#4ecdc4','#ff9500','#34d399'];
+  // Confetti pieces — varied shapes & sizes
+  for(let i=0;i<80;i++){
+    const p=document.createElement('div');
+    p.className='confetti-piece';
+    const size=5+Math.random()*10;
+    p.style.left=Math.random()*100+'%';
+    p.style.top='-20px';
+    p.style.background=colors[Math.floor(Math.random()*colors.length)];
+    p.style.width=size+'px';
+    p.style.height=(size*(0.4+Math.random()*0.8))+'px';
+    p.style.borderRadius=Math.random()>0.4?'50%':'2px';
+    p.style.animationDelay=(Math.random()*2)+'s';
+    p.style.animationDuration=(2.5+Math.random()*2)+'s';
+    wrap.appendChild(p);
+  }
+  // Balloon emoji floaters 🎈
+  const balloons=['🎈','🎊','🎉','⭐','🌟'];
+  for(let i=0;i<8;i++){
+    const b=document.createElement('div');
+    b.className='balloon-float';
+    b.textContent=balloons[Math.floor(Math.random()*balloons.length)];
+    b.style.left=(5+Math.random()*90)+'%';
+    b.style.bottom='-60px';
+    b.style.fontSize=(24+Math.random()*20)+'px';
+    b.style.position='absolute';
+    b.style.animationDelay=(Math.random()*1.5)+'s';
+    b.style.animationDuration=(3+Math.random()*2)+'s';
+    wrap.appendChild(b);
+  }
+}
+
+// ════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const target=document.getElementById(id);
+  if(target){
+    target.classList.add('active');
+    target.classList.remove('fade-in');
+    void target.offsetWidth;
+    target.classList.add('fade-in');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+}
+
+function startGame(){
+  // Capture player profile (optional — all fields skippable)
+  window._profile = {
+    country:  document.getElementById('prof_country').value  || 'not provided',
+    gender:   document.getElementById('prof_gender').value   || 'not provided',
+    age:      document.getElementById('prof_age').value      || 'not provided',
+    smoke:    document.getElementById('prof_smoke').value    || 'not provided',
+    exercise: document.getElementById('prof_exercise').value || 'not provided',
+  };
+  console.log('[Play To Win] Player profile:', window._profile);
+  renderWordSearch();
+  goTo('scr-wordsearch');
+  wsStartTimer();
+}
+
+// ════════════════════════════════════════
+// SURVEY
+// ════════════════════════════════════════
+function submitSurvey(){
+  // Collect responses (would POST to a backend in production)
+  const data = {
+    bodyCheckup:   document.querySelector('input[name="sq_bodycheckup"]:checked')?.value || 'skipped',
+    insurance:     document.querySelector('input[name="sq_insurance"]:checked')?.value   || 'skipped',
+    ownsCar:       document.querySelector('input[name="sq_car"]:checked')?.value         || 'skipped',
+    travelFreq:    document.getElementById('sq_travel').value                            || 'skipped',
+    newsfeedInt:   document.querySelector('input[name="sq_newsfeed"]:checked')?.value    || 'skipped',
+    pushConsent:   document.getElementById('sq_push').checked,
+    subscribed:    document.getElementById('sq_subscribe').checked,
+    email:         document.getElementById('sq_email').value.trim() || 'not provided',
+  };
+  console.log('[Play To Win] Survey response:', data);
+  // Flip to thank-you view
+  document.getElementById('survey-form').style.display='none';
+  document.getElementById('survey-thanks').style.display='block';
+  document.getElementById('survey-card').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function skipSurvey(){
+  document.getElementById('survey-form').style.display='none';
+  document.getElementById('survey-thanks').style.display='block';
+  document.getElementById('survey-thanks').querySelector('.ty-icon').textContent='🐾';
+  document.getElementById('survey-thanks').querySelector('div').textContent='No worries!';
+  document.getElementById('survey-thanks').querySelectorAll('p')[0].innerHTML='Feel free to come back and take the survey another time. 😊';
+  document.getElementById('survey-card').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function resetSurvey(){
+  // Reset all survey inputs for Play Again
+  document.querySelectorAll('input[name="sq_bodycheckup"],input[name="sq_insurance"],input[name="sq_car"],input[name="sq_newsfeed"]')
+    .forEach(el=>el.checked=false);
+  document.getElementById('sq_travel').selectedIndex=0;
+  document.getElementById('sq_push').checked=false;
+  document.getElementById('sq_subscribe').checked=false;
+  document.getElementById('sq_email').value='';
+  document.getElementById('survey-form').style.display='block';
+  document.getElementById('survey-thanks').style.display='none';
+}
+
+function restartGame(){
+  qIndex=0;qScore=0;qAnswered=false;
+  wsSeconds=0;wsFound=new Set();wsAllFound=false;
+  window._recallCorrect=false;
+  window._recallWord='';
+  document.getElementById('recall-input').value='';
+  document.getElementById('recall-result').innerHTML='';
+  // Reset profile dropdowns
+  ['prof_country','prof_gender','prof_age','prof_smoke','prof_exercise']
+    .forEach(id=>document.getElementById(id).selectedIndex=0);
+  resetSurvey();
+  goTo('scr-welcome');
+}
+</script>
+
+<!-- ══ COPYRIGHT FOOTER ══ -->
+<div style="
+  position:fixed;bottom:0;left:0;width:100%;
+  text-align:center;
+  font-size:11px;font-weight:600;
+  color:rgba(255,255,255,0.75);
+  padding:6px 16px;
+  background:rgba(26,79,160,0.45);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  letter-spacing:0.04em;
+  z-index:999;
+  pointer-events:none;
+">
+  © 2026 Hermes Tang &nbsp;·&nbsp; Play To Win &nbsp;·&nbsp; All Rights Reserved
+</div>
+
+</body>
+</html>
