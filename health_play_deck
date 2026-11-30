@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HealthPlay Asia — Concept Deck</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    background: #f0f2f5;
+    color: #1f2328;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: #1f2328; border-bottom: 1px solid #374151;
+    padding: 0 24px; display: flex; align-items: center; overflow-x: auto;
+  }
+  nav .brand { font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; padding: 12px 20px 12px 0; border-right: 1px solid #374151; margin-right: 4px; }
+  nav a { display: inline-block; padding: 12px 16px; font-size: 12px; font-weight: 600; color: #9ca3af; text-decoration: none; white-space: nowrap; border-bottom: 2px solid transparent; cursor: pointer; }
+  nav a:hover { color: #fff; }
+  nav a.active { color: #fff; border-bottom-color: #3b82d4; }
+
+  /* PAGE WRAPPER */
+  .page { display: none; max-width: 760px; margin: 32px auto; padding: 0 16px 64px; }
+  .page.visible { display: block; }
+  .page-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #9ca3af; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .page-label::after { content: ''; flex: 1; height: 1px; background: #e5e7eb; }
+
+  /* COVER */
+  .cover { background: #1f2328; border-radius: 12px; padding: 52px 48px 44px; margin-bottom: 24px; }
+  .cover .eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #6b7280; margin-bottom: 12px; }
+  .cover h1 { font-size: 28px; font-weight: 800; line-height: 1.25; margin-bottom: 10px; color: #fff; }
+  .cover .tagline { font-size: 15px; color: #9ca3af; margin-bottom: 36px; }
+  .cover hr { border: none; border-top: 1px solid #374151; margin-bottom: 24px; }
+  .cover .team-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #6b7280; margin-bottom: 12px; }
+  .team-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .team-pill { background: #374151; border-radius: 20px; padding: 5px 14px; font-size: 13px; color: #e5e7eb; font-weight: 500; }
+  .team-pill.lead { background: #3b82d4; color: #fff; font-weight: 700; }
+  .cover .meta { margin-top: 28px; font-size: 12px; color: #6b7280; }
+
+  /* TYPOGRAPHY */
+  h1.page-title { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .page-subtitle { color: #57606a; font-size: 13px; margin-bottom: 28px; }
+  section { margin-bottom: 32px; }
+  h2 { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #57606a; border-bottom: 1px solid #e5e7eb; padding-bottom: 6px; margin-bottom: 16px; }
+  p { margin-bottom: 10px; }
+  p:last-child { margin-bottom: 0; }
+
+  /* BADGES */
+  .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+  .badge { background: #f7f8fa; border: 1px solid #e5e7eb; border-radius: 12px; padding: 3px 12px; font-size: 12px; color: #57606a; font-weight: 500; }
+  .badge.accent { background: #eff6ff; border-color: #bfdbfe; color: #3b82d4; }
+  .badge.purple { background: #f5f3ff; border-color: #ddd6fe; color: #7c5cd8; }
+
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .stat-box { background: #f7f8fa; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px 16px; text-align: center; }
+  .stat-box .num { font-size: 22px; font-weight: 700; color: #3b82d4; line-height: 1.2; }
+  .stat-box .label { font-size: 12px; color: #57606a; margin-top: 4px; }
+  .source-note { font-size: 11px; color: #57606a; font-style: italic; margin-top: 8px; }
+
+  .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card { background: #f7f8fa; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px 16px; }
+  .card h3 { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+  .card ul { padding-left: 16px; }
+  .card ul li { font-size: 13px; margin-bottom: 4px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; background: #f7f8fa; border: 1px solid #e5e7eb; padding: 8px 10px; font-weight: 600; }
+  td { border: 1px solid #e5e7eb; padding: 8px 10px; vertical-align: top; }
+  tr:nth-child(even) td { background: #fafafa; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .industry-tag { display: inline-block; background: #fff8e1; border: 1px solid #fde68a; border-radius: 4px; font-size: 11px; color: #92400e; padding: 1px 6px; margin-left: 4px; vertical-align: middle; }
+  .highlight-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 14px 16px; font-size: 13px; }
+  .highlight-box strong { color: #3b82d4; }
+
+  /* VALUE PROP */
+  .core-statement { background: #f7f8fa; border-left: 4px solid #3b82d4; border-radius: 0 8px 8px 0; padding: 18px 20px; margin-bottom: 20px; }
+  .core-statement p { font-size: 15px; font-weight: 500; line-height: 1.7; margin: 0; }
+  .core-statement p em { color: #3b82d4; font-style: normal; font-weight: 700; }
+  .ps-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
+  .ps-col { padding: 16px 18px; }
+  .ps-col.problem { background: #fff8f8; border-right: 1px solid #e5e7eb; }
+  .ps-col.solution { background: #f0fdf4; }
+  .ps-col h3 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px; }
+  .ps-col.problem h3 { color: #b91c1c; }
+  .ps-col.solution h3 { color: #15803d; }
+  .ps-col ul { padding-left: 16px; }
+  .ps-col ul li { font-size: 13px; margin-bottom: 6px; }
+  .stakeholder-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .s-card { border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
+  .s-card-header { padding: 10px 14px; font-size: 13px; font-weight: 700; }
+  .s-card-header.blue   { background: #eff6ff; color: #1d4ed8; }
+  .s-card-header.purple { background: #f5f3ff; color: #6d28d9; }
+  .s-card-header.green  { background: #f0fdf4; color: #15803d; }
+  .s-card-header.amber  { background: #fffbeb; color: #b45309; }
+  .s-card-body { padding: 12px 14px; background: #fafafa; }
+  .s-card-body p { font-size: 13px; color: #57606a; margin-bottom: 8px; font-style: italic; }
+  .s-card-body ul { padding-left: 16px; }
+  .s-card-body ul li { font-size: 13px; margin-bottom: 5px; }
+  .check { color: #15803d; font-weight: 700; }
+  .cross { color: #b91c1c; font-weight: 700; }
+  .partial { color: #b45309; font-weight: 700; }
+  .metric-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .metric-box { border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px 12px; text-align: center; background: #f7f8fa; }
+  .metric-box .val { font-size: 20px; font-weight: 700; color: #3b82d4; line-height: 1.2; }
+  .metric-box .lbl { font-size: 11px; color: #57606a; margin-top: 4px; }
+  .tagline-box { background: #1f2328; color: #fff; border-radius: 8px; padding: 20px 24px; text-align: center; }
+  .tagline-box .tag { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+  .tagline-box .sub { font-size: 13px; color: #9ca3af; }
+
+  /* AI */
+  .principle-banner { background: #f7f8fa; border-left: 4px solid #7c5cd8; border-radius: 0 8px 8px 0; padding: 16px 20px; font-size: 14px; font-weight: 500; line-height: 1.7; }
+  .principle-banner em { color: #7c5cd8; font-style: normal; font-weight: 700; }
+  .uc-list { display: flex; flex-direction: column; gap: 12px; }
+  .uc-card { border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; display: grid; grid-template-columns: 200px 1fr; }
+  .uc-left { padding: 14px 16px; background: #f7f8fa; border-right: 1px solid #e5e7eb; display: flex; flex-direction: column; gap: 6px; }
+  .uc-left strong { font-size: 13px; font-weight: 700; }
+  .uc-left .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; width: fit-content; }
+  .tag-core     { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+  .tag-enhanced { background: #ede9fe; color: #6d28d9; border: 1px solid #c4b5fd; }
+  .tag-future   { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+  .uc-right { padding: 14px 16px; }
+  .uc-right p { font-size: 13px; margin-bottom: 6px; }
+  .uc-right ul { padding-left: 16px; }
+  .uc-right ul li { font-size: 12px; color: #57606a; margin-bottom: 4px; }
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
+  .cg-col { padding: 16px 18px; }
+  .cg-col.without { background: #fafafa; border-right: 1px solid #e5e7eb; }
+  .cg-col.with    { background: #f0fdf4; }
+  .cg-col h3 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 10px; }
+  .cg-col.without h3 { color: #57606a; }
+  .cg-col.with h3    { color: #15803d; }
+  .cg-col ul { padding-left: 16px; }
+  .cg-col ul li { font-size: 13px; margin-bottom: 6px; }
+  .stack-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .stack-box { border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px 14px; background: #f7f8fa; }
+  .stack-box h3 { font-size: 12px; font-weight: 700; color: #57606a; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; }
+  .stack-box ul { padding-left: 14px; }
+  .stack-box ul li { font-size: 12px; margin-bottom: 4px; }
+  .ethics-box { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 14px 18px; font-size: 13px; }
+  .ethics-box strong { color: #92400e; }
+  .ethics-box ul { padding-left: 16px; margin-top: 8px; }
+  .ethics-box ul li { margin-bottom: 5px; }
+
+  /* FLOW */
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #57606a; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+  .dot-screen  { background: #dbeafe; border: 1px solid #93c5fd; }
+  .dot-ai      { background: #ede9fe; border: 1px solid #c4b5fd; }
+  .dot-branch  { background: #fef9c3; border: 1px solid #fde047; }
+  .dot-exit    { background: #dcfce7; border: 1px solid #86efac; }
+  .flow { display: flex; flex-direction: column; }
+  .node { border-radius: 8px; padding: 14px 18px; }
+  .node-screen  { background: #eff6ff; border: 1px solid #93c5fd; }
+  .node-ai      { background: #f5f3ff; border: 1px solid #c4b5fd; }
+  .node-branch  { background: #fefce8; border: 1px solid #fde047; }
+  .node-exit    { background: #f0fdf4; border: 1px solid #86efac; }
+  .node-header  { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .step-num { min-width: 22px; height: 22px; border-radius: 50%; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .node-screen .step-num  { background: #3b82d4; color: #fff; }
+  .node-ai .step-num      { background: #7c5cd8; color: #fff; }
+  .node-branch .step-num  { background: #ca8a04; color: #fff; }
+  .node-exit .step-num    { background: #16a34a; color: #fff; }
+  .node-title { font-size: 14px; font-weight: 700; }
+  .node-type { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 8px; margin-left: auto; }
+  .node-screen .node-type  { background: #dbeafe; color: #1d4ed8; }
+  .node-ai .node-type      { background: #ede9fe; color: #6d28d9; }
+  .node-branch .node-type  { background: #fef9c3; color: #854d0e; }
+  .node-exit .node-type    { background: #dcfce7; color: #15803d; }
+  .node-desc { font-size: 13px; margin-bottom: 6px; }
+  .node-bullets { padding-left: 16px; }
+  .node-bullets li { font-size: 12px; color: #57606a; margin-bottom: 3px; }
+  .arrow { display: flex; align-items: center; justify-content: center; padding: 4px 0; position: relative; }
+  .arrow-line { width: 2px; height: 28px; background: #d1d5db; }
+  .arrow-label { position: absolute; left: calc(50% + 10px); font-size: 11px; color: #57606a; white-space: nowrap; top: 50%; transform: translateY(-50%); }
+  .branch-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 4px 0; }
+  .branch-node { border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px 12px; background: #f7f8fa; text-align: center; }
+  .branch-node strong { font-size: 12px; display: block; margin-bottom: 4px; }
+  .branch-node span { font-size: 11px; color: #57606a; }
+  .branch-connector { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .branch-arrow { display: flex; justify-content: center; padding: 3px 0; }
+  .branch-arrow-line { width: 2px; height: 20px; background: #d1d5db; }
+  .ins-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0; }
+  .ins-node { border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px 12px; background: #f7f8fa; }
+  .ins-node strong { font-size: 12px; display: block; margin-bottom: 4px; }
+  .ins-node span { font-size: 11px; color: #57606a; }
+  .ins-connector { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .screen-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .screen-box { border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
+  .screen-box-header { background: #f7f8fa; border-bottom: 1px solid #e5e7eb; padding: 7px 10px; font-size: 11px; font-weight: 700; color: #57606a; text-transform: uppercase; letter-spacing: 0.04em; }
+  .screen-box-body { padding: 10px; }
+  .screen-box-body ul { padding-left: 14px; }
+  .screen-box-body ul li { font-size: 12px; margin-bottom: 4px; }
+
+  footer { max-width: 760px; margin: 0 auto; padding: 16px 16px 32px; border-top: 1px solid #e5e7eb; text-align: center; font-size: 12px; color: #57606a; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand">HealthPlay Asia</div>
+  <a class="active" onclick="showPage('cover',this)">Cover</a>
+  <a onclick="showPage('p1',this)">01 — Overview</a>
+  <a onclick="showPage('p2',this)">02 — Value Proposition</a>
+  <a onclick="showPage('p3',this)">03 — AI Justification</a>
+  <a onclick="showPage('p4',this)">04 — MVP Flow</a>
+</nav>
+
+<!-- ══════════════ COVER ══════════════ -->
+<div class="page visible" id="cover">
+  <div class="cover">
+    <div class="eyebrow">Concept Deck · 2026</div>
+    <h1>Health-Aware<br>Gaming Platform</h1>
+    <div class="tagline">Gamified health education &amp; insurance literacy for Asia<br>— cancer, heart attack, stroke.</div>
+    <hr>
+    <div class="team-label">Project Team</div>
+    <div class="team-grid">
+      <span class="team-pill lead">Hermes Qi Tang</span>
+      <span class="team-pill">Robin Hurtado</span>
+      <span class="team-pill">Fehintolu Ghandi-Olaoye</span>
+      <span class="team-pill">Tia Mehta</span>
+      <span class="team-pill">Toluwani Ogunyemi</span>
+    </div>
+    <div class="meta">4 sections &nbsp;·&nbsp; HTML-first MVP &nbsp;·&nbsp; Asia market focus</div>
+  </div>
+  <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:20px 24px;">
+    <h2 style="margin-bottom:14px;">Deck Contents</h2>
+    <table>
+      <tr><th style="width:40px;">#</th><th>Section</th><th>What it covers</th></tr>
+      <tr><td>01</td><td>Platform Overview &amp; Sources</td><td>Concept, health pillars, game mechanics, official data sources, build phases</td></tr>
+      <tr><td>02</td><td>Value Proposition</td><td>Core statement, problem/solution, stakeholder value, competitive matrix, positioning</td></tr>
+      <tr><td>03</td><td>AI-Use Justification</td><td>Where AI is applied, guardrails, ethical commitments, suggested tech stack</td></tr>
+      <tr><td>04</td><td>MVP Core Flow</td><td>End-to-end user journey, screen inventory, session data flow</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE 1 — OVERVIEW ══════════════ -->
+<div class="page" id="p1">
+  <div class="page-label">Section 01</div>
+  <h1 class="page-title">Platform Overview</h1>
+  <p class="page-subtitle">Concept, health pillars, game mechanics, and official data sources</p>
+  <div class="badge-row">
+    <span class="badge accent">HTML-first (web)</span>
+    <span class="badge purple">Mobile App (future)</span>
+    <span class="badge">Cancer Awareness</span>
+    <span class="badge">Heart Attack</span>
+    <span class="badge">Stroke</span>
+    <span class="badge">Life &amp; Illness Insurance</span>
+    <span class="badge">Asia Market</span>
+  </div>
+  <section>
+    <h2>Vision &amp; Core Concept</h2>
+    <p>A browser-based interactive gaming platform that uses game mechanics — quizzes, simulations, decision trees, and reward systems — to educate players on three critical health threats (cancer, heart attack, stroke) and help them understand the practical role of life and critical illness insurance in their lives.</p>
+    <p>The platform targets Asian markets where both health literacy and insurance penetration remain below global averages, despite rapid urbanization and rising non-communicable disease (NCD) burdens.</p>
+  </section>
+  <section>
+    <h2>Why Asia — Key Public Health Data</h2>
+    <div class="stat-row">
+      <div class="stat-box"><div class="num">~9M</div><div class="label">Cancer deaths/year in Asia-Pacific (WHO, 2022 est.)</div></div>
+      <div class="stat-box"><div class="num">#1</div><div class="label">Cause of death in Asia: Cardiovascular disease (incl. heart attack &amp; stroke)</div></div>
+      <div class="stat-box"><div class="num">&lt;5%</div><div class="label">Life insurance penetration in many SE Asian nations vs. 10–12% developed markets</div></div>
+    </div>
+    <p class="source-note">Sources: WHO Global Cancer Observatory; World Heart Federation Asia Report; Swiss Re Institute Asia Insurance Market Report.</p>
+  </section>
+  <section>
+    <h2>Three Health Pillars</h2>
+    <div class="card-grid">
+      <div class="card"><h3>🔴 Cancer</h3><ul><li>Most common: lung, colorectal, breast, liver, stomach</li><li>Risk factor education (smoking, diet, HPV/HBV)</li><li>Screening schedules (mammography, colonoscopy, PAP)</li><li>Early detection = survival rate improvement</li><li>Treatment costs &amp; financial protection gap</li></ul></div>
+      <div class="card"><h3>❤️ Heart Attack</h3><ul><li>CAD leading killer in China, India, SE Asia</li><li>Warning signs recognition (FAST, chest pain)</li><li>Risk factors: hypertension, diabetes, smoking</li><li>Lifestyle simulation (diet, exercise, stress)</li><li>Cost burden &amp; rehabilitation timeline</li></ul></div>
+      <div class="card"><h3>🧠 Stroke</h3><ul><li>Asia carries ~68% of global stroke burden</li><li>FAST recognition game mechanic</li><li>Risk factors: AF, hypertension, diabetes</li><li>Rehabilitation journey simulation</li><li>Long-term disability &amp; insurance value</li></ul></div>
+      <div class="card"><h3>🛡️ Insurance Literacy</h3><ul><li>Life vs. Critical Illness (CI) vs. Medical insurance</li><li>How claims work in real scenarios</li><li>Common exclusions &amp; fine print awareness</li><li>Affordability calculator simulation</li><li>Asia-specific products (Rider CI, Hospital Income)</li></ul></div>
+    </div>
+  </section>
+  <section>
+    <h2>Game Mechanics</h2>
+    <table>
+      <tr><th>Mechanic</th><th>Health Topic</th><th>Learning Outcome</th></tr>
+      <tr><td>Decision tree simulation</td><td>All three conditions</td><td>Understand how lifestyle choices compound risk over time</td></tr>
+      <tr><td>Emergency response mini-game</td><td>Heart attack &amp; stroke</td><td>Practice FAST/CPR steps under time pressure</td></tr>
+      <tr><td>Diagnosis quiz</td><td>Cancer &amp; stroke</td><td>Recognize symptoms and decide when to seek care</td></tr>
+      <tr><td>Financial scenario builder</td><td>Insurance &amp; all conditions</td><td>Experience out-of-pocket vs. insured cost difference</td></tr>
+      <tr><td>Avatar health journey</td><td>Prevention &amp; lifestyle</td><td>Visualize long-term impact of habits on health outcomes</td></tr>
+      <tr><td>Leaderboard &amp; badges</td><td>All</td><td>Drive engagement and social sharing of health knowledge</td></tr>
+    </table>
+  </section>
+  <section>
+    <h2>Official Public Information Sources</h2>
+    <div class="two-col">
+      <div class="card"><h3>Global / Regional</h3><ul><li>WHO — Global Cancer Observatory (GCO)</li><li>WHO SEARO &amp; WPRO regional offices</li><li>World Heart Federation — Asia reports</li><li>World Stroke Organization (WSO)</li><li>IARC — International Agency for Research on Cancer</li></ul></div>
+      <div class="card"><h3>Country-Specific</h3><ul><li>MOH Singapore, MOH Malaysia, DOH Philippines</li><li>NHSO Thailand (National Health Security Office)</li><li>NHC China (National Health Commission)</li><li>MOHFW India</li><li>National Cancer Center Japan / Korea CDC</li></ul></div>
+      <div class="card"><h3>Insurance Regulators</h3><ul><li>MAS Singapore</li><li>OJK Indonesia</li><li>CBIRC / NFRA China</li><li>IRDAI India</li><li>OIC Thailand</li></ul></div>
+      <div class="card"><h3>Data &amp; Research</h3><ul><li>Swiss Re Institute — Asia insurance reports</li><li>Sun Life Asia Health Index &amp; Health &amp; Wealth Report <span class="industry-tag">industry-funded</span></li><li>Manulife Asia Care Survey (annual)</li><li>Munich Re Asia NCD data</li><li>Asian Development Bank health spending data</li></ul></div>
+    </div>
+    <p class="source-note">* Industry-funded sources should be cited alongside neutral WHO/government sources to balance commercial interests.</p>
+  </section>
+  <section>
+    <h2>Key Differentiators</h2>
+    <div class="highlight-box">
+      <strong>Not a medical app.</strong> Explicitly educational and awareness-focused — not diagnostic. All content grounded in WHO/MOH public guidance, keeping regulatory risk low.<br><br>
+      <strong>Insurance angle is rare.</strong> Combining health literacy with insurance literacy in a game format is a genuinely underserved space in Asia.<br><br>
+      <strong>HTML-first is smart.</strong> Low install friction, works on any device including low-end Android — critical for reaching Tier 2/3 city audiences in India, Indonesia, Philippines, and Vietnam.
+    </div>
+  </section>
+  <section>
+    <h2>Build Phases</h2>
+    <table>
+      <tr><th>Phase</th><th>Description</th></tr>
+      <tr><td><strong>Phase 1</strong> — HTML Web MVP</td><td>Quiz engine, avatar simulation, insurance scenario calculator. Static hosting, mobile-responsive, no account required.</td></tr>
+      <tr><td><strong>Phase 2</strong> — Accounts &amp; Progress</td><td>User profiles, leaderboard, localization for ZH, MS, TH, ID, HI.</td></tr>
+      <tr><td><strong>Phase 3</strong> — Mobile App</td><td>React Native or Flutter port, push notifications for health check reminders.</td></tr>
+      <tr><td><strong>Phase 4</strong> — Partnerships</td><td>Insurer co-branding, hospital referral programs, corporate wellness packages.</td></tr>
+    </table>
+  </section>
+</div>
+
+<!-- ══════════════ PAGE 2 — VALUE PROP ══════════════ -->
+<div class="page" id="p2">
+  <div class="page-label">Section 02</div>
+  <h1 class="page-title">Value Proposition</h1>
+  <p class="page-subtitle">What we offer, to whom, and why it matters</p>
+  <section>
+    <h2>Core Value Statement</h2>
+    <div class="core-statement">
+      <p>We make <em>life-saving health knowledge</em> and <em>financial protection literacy</em> genuinely engaging — by turning what is typically dry, anxiety-inducing information about cancer, heart attack, and stroke into an <em>interactive game experience</em> that empowers people across Asia to act earlier, live longer, and protect their families financially.</p>
+    </div>
+  </section>
+  <section>
+    <h2>Problem vs. Solution</h2>
+    <div class="ps-grid">
+      <div class="ps-col problem">
+        <h3>The Problem</h3>
+        <ul>
+          <li>Health education in Asia is passive — pamphlets, posters, one-way campaigns</li>
+          <li>NCD awareness is low; most people cannot name early warning signs of stroke or cancer</li>
+          <li>Insurance literacy is poor — policies bought under pressure, not understanding</li>
+          <li>Financial toxicity of critical illness is catastrophic and largely uninsured</li>
+          <li>Young adults disengage from health topics until a crisis occurs</li>
+          <li>Existing health apps focus on fitness tracking, not disease awareness</li>
+        </ul>
+      </div>
+      <div class="ps-col solution">
+        <h3>Our Solution</h3>
+        <ul>
+          <li>Game-based learning drives retention — up to 9× better than passive reading</li>
+          <li>Scenario simulations make abstract risks personally relevant and memorable</li>
+          <li>Insurance scenarios show real financial impact, building informed demand</li>
+          <li>No install required — browser-first removes all adoption barriers</li>
+          <li>Fun, social, and shareable — health knowledge spreads peer to peer</li>
+          <li>Content grounded in WHO, MOH, and Sun Life / Swiss Re data sources</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section>
+    <h2>Who We Serve — Stakeholder Value</h2>
+    <div class="stakeholder-grid">
+      <div class="s-card"><div class="s-card-header blue">General Public (Players)</div><div class="s-card-body"><p>"I didn't know what a stroke looked like until I played this."</p><ul><li>Free, engaging way to learn critical health facts</li><li>Understand insurance before being sold to</li><li>Shareable scores &amp; badges motivate healthy behaviour</li><li>Works on any phone, no app download needed</li></ul></div></div>
+      <div class="s-card"><div class="s-card-header purple">Insurance Companies</div><div class="s-card-body"><p>"Our customers who played converted at 2× the rate."</p><ul><li>Pre-educated leads who understand CI insurance value</li><li>Co-branded content increases brand trust and recall</li><li>Reduces mis-selling complaints via informed buyers</li><li>Data insights on knowledge gaps by region/demographic</li></ul></div></div>
+      <div class="s-card"><div class="s-card-header green">Hospitals &amp; Clinics</div><div class="s-card-body"><p>"Patients arrive earlier — screening referrals are up."</p><ul><li>Awareness content drives early screening behaviour</li><li>Referral links to screening programmes &amp; booking</li><li>Co-branded health campaigns with measurable reach</li><li>Lower late-stage admission costs through prevention</li></ul></div></div>
+      <div class="s-card"><div class="s-card-header amber">Employers / HR Teams</div><div class="s-card-body"><p>"We used it for our annual wellness week — 800 staff played."</p><ul><li>Turnkey corporate wellness content, zero setup</li><li>Complements group health benefit education</li><li>Measurable participation and completion reports</li><li>Reduces absenteeism tied to undetected chronic illness</li></ul></div></div>
+    </div>
+  </section>
+  <section>
+    <h2>Competitive Differentiation</h2>
+    <table>
+      <tr><th>Feature</th><th>This Platform</th><th>Health Info Sites</th><th>Fitness Apps</th><th>Insurer Microsites</th></tr>
+      <tr><td>Disease awareness (cancer, heart, stroke)</td><td class="check">✓ Deep</td><td class="partial">~ Passive</td><td class="cross">✗</td><td class="partial">~ Surface</td></tr>
+      <tr><td>Insurance literacy content</td><td class="check">✓ Core feature</td><td class="cross">✗</td><td class="cross">✗</td><td class="partial">~ Promotional</td></tr>
+      <tr><td>Game / simulation mechanics</td><td class="check">✓ Native</td><td class="cross">✗</td><td class="partial">~ Steps/points</td><td class="cross">✗</td></tr>
+      <tr><td>No install required</td><td class="check">✓ HTML-first</td><td class="check">✓</td><td class="cross">✗</td><td class="check">✓</td></tr>
+      <tr><td>Multi-country Asia focus</td><td class="check">✓ Built-in</td><td class="partial">~ Global only</td><td class="partial">~ Generic</td><td class="cross">✗ Single market</td></tr>
+      <tr><td>Neutral, non-selling content</td><td class="check">✓ Education-first</td><td class="check">✓</td><td class="check">✓</td><td class="cross">✗ Sells product</td></tr>
+    </table>
+  </section>
+  <section>
+    <h2>Target Metrics — Year 1</h2>
+    <div class="metric-row">
+      <div class="metric-box"><div class="val">50K</div><div class="lbl">Unique players (MVP, 1 country)</div></div>
+      <div class="metric-box"><div class="val">70%</div><div class="lbl">Quiz completion rate target</div></div>
+      <div class="metric-box"><div class="val">3+</div><div class="lbl">Insurance / hospital partners</div></div>
+      <div class="metric-box"><div class="val">2×</div><div class="lbl">Post-play intent to seek health screening</div></div>
+    </div>
+  </section>
+  <section>
+    <h2>Platform Positioning</h2>
+    <div class="tagline-box">
+      <div class="tag">"Know it before you need it."</div>
+      <div class="sub">The platform where health awareness meets financial readiness — built for Asia, powered by play.</div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════════ PAGE 3 — AI ══════════════ -->
+<div class="page" id="p3">
+  <div class="page-label">Section 03</div>
+  <h1 class="page-title">AI-Use Justification</h1>
+  <p class="page-subtitle">Where AI is applied, why it's necessary, and how it stays responsible</p>
+  <section>
+    <h2>Guiding Principle</h2>
+    <div class="principle-banner">AI is used <em>only where it meaningfully improves the player experience or content quality</em> beyond what static content can achieve — never as a novelty. Every AI touchpoint is bounded by <em>verified public health data</em>, transparent to the user, and designed with a human override path.</div>
+  </section>
+  <section>
+    <h2>AI Use Cases by Function</h2>
+    <div class="uc-list">
+      <div class="uc-card"><div class="uc-left"><strong>Adaptive Quiz Engine</strong><span class="tag tag-core">Core — MVP</span></div><div class="uc-right"><p>AI adjusts question difficulty and topic path based on each player's responses in real time, preventing disengagement from content that is too easy or too hard.</p><ul><li>Improves knowledge retention vs. fixed question sets</li><li>Identifies knowledge gaps per player and surfaces targeted content</li><li>All questions drawn from a curated, medically reviewed bank</li></ul></div></div>
+      <div class="uc-card"><div class="uc-left"><strong>Personalised Risk Narrative</strong><span class="tag tag-core">Core — MVP</span></div><div class="uc-right"><p>After a simulation module, an AI-generated summary explains the player's health trajectory in plain language tailored to their in-game choices.</p><ul><li>Output is templated and bounded — no open-ended medical claims</li><li>Always paired with a disclaimer and link to official MOH guidance</li></ul></div></div>
+      <div class="uc-card"><div class="uc-left"><strong>Insurance Scenario Calculator</strong><span class="tag tag-core">Core — MVP</span></div><div class="uc-right"><p>AI models estimate realistic out-of-pocket treatment cost ranges based on country and hospital type — illustrating where insurance closes the gap.</p><ul><li>Uses publicly available MOH and insurer cost data as inputs</li><li>Framed as educational simulation, not a financial quote</li></ul></div></div>
+      <div class="uc-card"><div class="uc-left"><strong>Multilingual Localisation</strong><span class="tag tag-enhanced">Enhanced — Phase 2</span></div><div class="uc-right"><p>AI translation pipelines adapt content across Mandarin, Malay, Thai, Bahasa Indonesia, Hindi, and Filipino.</p><ul><li>LLM-assisted translation reviewed by native-speaking medical editors</li><li>Dramatically reduces cost vs. full manual translation</li></ul></div></div>
+      <div class="uc-card"><div class="uc-left"><strong>Health Knowledge Chatbot</strong><span class="tag tag-enhanced">Enhanced — Phase 2</span></div><div class="uc-right"><p>A bounded conversational assistant answers general health awareness questions strictly from the curated content library (RAG, not open generation).</p><ul><li>Hard-stops on any diagnostic or treatment question — redirects to doctor</li></ul></div></div>
+      <div class="uc-card"><div class="uc-left"><strong>Population Insight Dashboard</strong><span class="tag tag-future">Future — Phase 3/4</span></div><div class="uc-right"><p>Anonymised, aggregated AI analytics surface knowledge gap trends by region, age group, and topic for insurer and hospital partners.</p><ul><li>Fully anonymised — no individual health data shared</li><li>Creates a recurring data revenue stream post-scale</li></ul></div></div>
+    </div>
+  </section>
+  <section>
+    <h2>Without AI vs. With AI</h2>
+    <div class="compare-grid">
+      <div class="cg-col without"><h3>Without AI</h3><ul><li>Same quiz for every player — high drop-off after first attempt</li><li>Generic results page with no personal relevance</li><li>Insurance content is one-size-fits-all</li><li>Manual translation per language — slow and expensive</li><li>No insight into which topics players struggle with most</li></ul></div>
+      <div class="cg-col with"><h3>With AI</h3><ul><li>Adaptive paths keep every player challenged and engaged</li><li>Personalised narrative makes risk feel real and actionable</li><li>Cost scenarios tailored to the player's country and context</li><li>Multi-language support at a fraction of the cost and time</li><li>Aggregated insights improve content quality continuously</li></ul></div>
+    </div>
+  </section>
+  <section>
+    <h2>AI Guardrails &amp; Responsible Use</h2>
+    <table>
+      <tr><th>Risk</th><th>Guardrail</th><th>Enforcement</th></tr>
+      <tr><td>AI generates inaccurate health information</td><td>All AI output grounded in medically reviewed content library (RAG)</td><td>Content library audited quarterly by clinical advisor</td></tr>
+      <tr><td>Players interpret simulations as medical diagnosis</td><td>Mandatory disclaimer on every AI-generated result; "See a doctor" CTA always present</td><td>Hard-coded in UI — cannot be removed by partners</td></tr>
+      <tr><td>AI output perceived as insurance advice</td><td>Cost scenarios labelled "illustrative only"; no product names or insurer recommendations</td><td>Legal review of all scenario templates before launch</td></tr>
+      <tr><td>Personal health data privacy</td><td>No PII health data stored; in-game inputs are session-only by default</td><td>Privacy-by-design; PDPA / local data law compliance per market</td></tr>
+      <tr><td>AI bias across demographics</td><td>Outputs reviewed for gender, age, and ethnic representation</td><td>Bias audit before Phase 2 launch; flagged issues block release</td></tr>
+    </table>
+  </section>
+  <section>
+    <h2>Suggested AI Technology Stack</h2>
+    <div class="stack-row">
+      <div class="stack-box"><h3>Language &amp; Generation</h3><ul><li>OpenAI GPT-4o / Claude 3.5</li><li>RAG pipeline via LangChain or LlamaIndex</li><li>Vector store: Pinecone or pgvector</li></ul></div>
+      <div class="stack-box"><h3>Adaptive Learning</h3><ul><li>Custom difficulty scoring model</li><li>Player knowledge graph (per session)</li><li>A/B testing framework for content paths</li></ul></div>
+      <div class="stack-box"><h3>Localisation &amp; Analytics</h3><ul><li>DeepL API or Google Translate + LLM post-edit</li><li>Anonymised event analytics (Mixpanel / PostHog)</li><li>Aggregated insight dashboards (partner-facing)</li></ul></div>
+    </div>
+  </section>
+  <section>
+    <h2>Ethical Commitment</h2>
+    <div class="ethics-box">
+      <strong>AI on this platform will never:</strong>
+      <ul>
+        <li>Diagnose, suggest, or imply a medical condition for any individual user</li>
+        <li>Recommend a specific insurance product or financial instrument</li>
+        <li>Store or share individually identifiable health-related inputs</li>
+        <li>Generate content outside its verified, curated knowledge boundary</li>
+        <li>Be presented to users without clear disclosure that AI is involved</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════════ PAGE 4 — MVP FLOW ══════════════ -->
+<div class="page" id="p4">
+  <div class="page-label">Section 04</div>
+  <h1 class="page-title">MVP Core Flow</h1>
+  <p class="page-subtitle">End-to-end user journey from entry to result</p>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot dot-screen"></div> Screen / UI step</div>
+    <div class="legend-item"><div class="legend-dot dot-ai"></div> AI touchpoint</div>
+    <div class="legend-item"><div class="legend-dot dot-branch"></div> Decision / branch</div>
+    <div class="legend-item"><div class="legend-dot dot-exit"></div> Exit / outcome</div>
+  </div>
+  <section>
+    <h2>End-to-End Flow</h2>
+    <div class="flow">
+      <div class="node node-screen">
+        <div class="node-header"><div class="step-num">1</div><div class="node-title">Landing Page</div><span class="node-type">Screen</span></div>
+        <p class="node-desc">Player arrives via direct link, social share, partner embed, or QR code.</p>
+        <ul class="node-bullets"><li>Hero headline + short platform pitch (15 sec read)</li><li>Country selector (Philippines, Malaysia, Singapore — MVP markets)</li><li>Single CTA: "Start Playing" — no account, no form</li><li>Optional: partner logo co-brand in header</li></ul>
+      </div>
+      <div class="arrow"><div class="arrow-line"></div><span class="arrow-label">Tap "Start Playing"</span></div>
+      <div class="node node-branch">
+        <div class="node-header"><div class="step-num">2</div><div class="node-title">Topic Selection</div><span class="node-type">Branch</span></div>
+        <p class="node-desc">Player chooses one of three health tracks. Each is a self-contained game module.</p>
+      </div>
+      <div class="branch-connector">
+        <div class="branch-arrow"><div class="branch-arrow-line"></div></div>
+        <div class="branch-arrow"><div class="branch-arrow-line"></div></div>
+        <div class="branch-arrow"><div class="branch-arrow-line"></div></div>
+      </div>
+      <div class="branch-row">
+        <div class="branch-node"><strong>🔴 Cancer</strong><span>Risk factors, screening, early signs</span></div>
+        <div class="branch-node"><strong>❤️ Heart Attack</strong><span>Warning signs, risk, FAST response</span></div>
+        <div class="branch-node"><strong>🧠 Stroke</strong><span>FAST recognition, risk factors, rehab</span></div>
+      </div>
+      <div class="branch-connector">
+        <div class="branch-arrow"><div class="branch-arrow-line"></div></div>
+        <div class="branch-arrow"><div class="branch-arrow-line"></div></div>
+        <div class="branch-arrow"><div class="branch-arrow-line"></div></div>
+      </div>
+      <div class="node node-screen">
+        <div class="node-header"><div class="step-num">3</div><div class="node-title">Profile Snapshot (30 sec)</div><span class="node-type">Screen</span></div>
+        <p class="node-desc">Lightweight, non-identifying inputs that personalise the game experience. Session-only — never stored.</p>
+        <ul class="node-bullets"><li>Age range (20s / 30s / 40s / 50+)</li><li>Gender (optional)</li><li>One lifestyle question (e.g. "Do you smoke?" / "Exercise weekly?")</li></ul>
+      </div>
+      <div class="arrow"><div class="arrow-line"></div><span class="arrow-label">Inputs passed to AI engine</span></div>
+      <div class="node node-ai">
+        <div class="node-header"><div class="step-num">4</div><div class="node-title">AI: Adaptive Path Generation</div><span class="node-type">AI Touchpoint</span></div>
+        <p class="node-desc">Based on profile snapshot, the AI engine selects the starting difficulty level and question sequence from the curated content bank.</p>
+        <ul class="node-bullets"><li>Lightweight scoring model maps profile → difficulty tier (Easy / Medium / Hard)</li><li>No LLM call here — rule-based routing keeps latency under 100ms</li><li>Path recalibrates after every 3 answers based on response accuracy</li></ul>
+      </div>
+      <div class="arrow"><div class="arrow-line"></div><span class="arrow-label">Personalised game begins</span></div>
+      <div class="node node-screen">
+        <div class="node-header"><div class="step-num">5</div><div class="node-title">Game Module — Quiz + Simulation</div><span class="node-type">Screen</span></div>
+        <p class="node-desc">Core gameplay loop: 8–12 questions interleaved with short scenario simulations. Estimated play time: 5–7 minutes.</p>
+        <ul class="node-bullets"><li>Quiz rounds: multiple choice, true/false, image-based symptom ID</li><li>Simulation round: one decision-tree scenario</li><li>Points scored per correct answer; streak bonuses for consecutive correct</li><li>Immediate feedback after each answer with a one-line fact from WHO/MOH source</li></ul>
+      </div>
+      <div class="arrow"><div class="arrow-line"></div><span class="arrow-label">Module complete</span></div>
+      <div class="node node-ai">
+        <div class="node-header"><div class="step-num">6</div><div class="node-title">AI: Personalised Result Narrative</div><span class="node-type">AI Touchpoint</span></div>
+        <p class="node-desc">LLM generates a short (3–4 sentence) plain-language summary of the player's performance, knowledge gaps, and one actionable next step.</p>
+        <ul class="node-bullets"><li>Prompt is tightly templated — output bounded to pre-approved health guidance</li><li>Always ends with: "This is for awareness only. Consult a healthcare professional for personal advice."</li></ul>
+      </div>
+      <div class="arrow"><div class="arrow-line"></div><span class="arrow-label">Results screen rendered</span></div>
+      <div class="node node-screen">
+        <div class="node-header"><div class="step-num">7</div><div class="node-title">Results Screen</div><span class="node-type">Screen</span></div>
+        <p class="node-desc">Player sees score, AI narrative, knowledge gap highlights, and a share card.</p>
+        <ul class="node-bullets"><li>Score badge (e.g. "Heart Health Aware — Level 2")</li><li>3 key facts the player got wrong — shown as takeaways, not failures</li><li>Share to WhatsApp / social — shareable card with score and one health fact</li><li>CTA bridge to Insurance Scenario module (Step 8)</li></ul>
+      </div>
+      <div class="arrow"><div class="arrow-line"></div><span class="arrow-label">Optional — player taps "See the financial impact"</span></div>
+      <div class="node node-branch">
+        <div class="node-header"><div class="step-num">8</div><div class="node-title">Insurance Scenario Module</div><span class="node-type">Branch</span></div>
+        <p class="node-desc">Optional but encouraged. Player chooses a cost scenario to explore. Framed as "What would this cost you?"</p>
+      </div>
+      <div class="ins-connector">
+        <div class="branch-arrow"><div class="branch-arrow-line"></div></div>
+        <div class="branch-arrow"><div class="branch-arrow-line"></div></div>
+      </div>
+      <div class="ins-row">
+        <div class="ins-node"><strong>Uninsured path</strong><span>Shows realistic out-of-pocket costs for diagnosis, treatment, and recovery using public MOH/hospital data for selected country</span></div>
+        <div class="ins-node"><strong>Insured path</strong><span>Shows same journey with CI/life insurance in place — illustrates the gap closed and what coverage pays for</span></div>
+      </div>
+      <div class="ins-connector">
+        <div class="branch-arrow"><div class="branch-arrow-line"></div></div>
+        <div class="branch-arrow"><div class="branch-arrow-line"></div></div>
+      </div>
+      <div class="node node-ai">
+        <div class="node-header"><div class="step-num">9</div><div class="node-title">AI: Cost Scenario Calculation</div><span class="node-type">AI Touchpoint</span></div>
+        <p class="node-desc">AI model calculates illustrative cost ranges using country-level public health expenditure data.</p>
+        <ul class="node-bullets"><li>Inputs: condition selected, country, public vs. private hospital preference</li><li>Outputs: cost range breakdown (diagnosis / treatment / income loss / recovery)</li><li>Labelled "Illustrative estimate based on public data — not a financial quote"</li><li>No insurer names, no product recommendations</li></ul>
+      </div>
+      <div class="arrow"><div class="arrow-line"></div><span class="arrow-label">Scenario complete</span></div>
+      <div class="node node-exit">
+        <div class="node-header"><div class="step-num">10</div><div class="node-title">Exit &amp; Next Steps</div><span class="node-type">Exit / Outcome</span></div>
+        <p class="node-desc">Player leaves with knowledge, a shareable score, and optional onward actions. No forced sign-up.</p>
+        <ul class="node-bullets"><li>Share: WhatsApp / X / Facebook card with score + one health fact</li><li>Learn more: deep-link to official MOH or WHO resource for the topic played</li><li>Try another topic: returns to Step 2 topic selection</li><li>Partner CTA (if co-branded): "Talk to an advisor" — soft referral, player-initiated only</li><li>Optional email save: "Email me my results" — only data collection in MVP</li></ul>
+      </div>
+    </div>
+  </section>
+  <section>
+    <h2>MVP Screen Inventory</h2>
+    <div class="screen-grid">
+      <div class="screen-box"><div class="screen-box-header">Core Screens</div><div class="screen-box-body"><ul><li>Landing / home</li><li>Topic selection</li><li>Profile snapshot</li><li>Quiz / game module</li><li>Simulation scenario</li><li>Results screen</li><li>Insurance scenario</li><li>Exit / next steps</li></ul></div></div>
+      <div class="screen-box"><div class="screen-box-header">Supporting Screens</div><div class="screen-box-body"><ul><li>About / disclaimer</li><li>Sources &amp; credits</li><li>Share card (generated)</li><li>404 / error state</li><li>Loading / AI thinking state</li></ul></div></div>
+      <div class="screen-box"><div class="screen-box-header">Not in MVP</div><div class="screen-box-body"><ul><li>User accounts / login</li><li>Leaderboard</li><li>Progress history</li><li>Chatbot assistant</li><li>Admin / CMS dashboard</li><li>Multi-language UI</li></ul></div></div>
+    </div>
+  </section>
+  <section>
+    <h2>Data Flow per Session</h2>
+    <table>
+      <tr><th>Step</th><th>Data Collected</th><th>Stored?</th><th>Used For</th></tr>
+      <tr><td>Profile snapshot</td><td>Age range, gender (opt.), lifestyle flag</td><td>Session only</td><td>AI path selection</td></tr>
+      <tr><td>Quiz answers</td><td>Answer choices, response time, score</td><td>Session only</td><td>Adaptive difficulty, result narrative</td></tr>
+      <tr><td>Insurance inputs</td><td>Country, hospital preference</td><td>Session only</td><td>Cost scenario calculation</td></tr>
+      <tr><td>Share action</td><td>Share event (topic, score tier)</td><td>Anonymised event log</td><td>Engagement analytics</td></tr>
+      <tr><td>Email save (opt.)</td><td>Email address + result summary</td><td>Yes — encrypted, PDPA-compliant</td><td>Result delivery, future re-engagement</td></tr>
+    </table>
+  </section>
+</div>
+
+<footer>Made with IBM Bob</footer>
+
+<script>
+  function showPage(id, el) {
+    document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('visible'); });
+    document.getElementById(id).classList.add('visible');
+    document.querySelectorAll('nav a').forEach(function(a){ a.classList.remove('active'); });
+    if (el) el.classList.add('active');
+    window.scrollTo(0, 0);
+  }
+</script>
+</body>
+</html>
